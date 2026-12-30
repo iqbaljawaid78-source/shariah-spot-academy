@@ -4,20 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shariah Spot Trading Academy</title>
-  <script src="https://unpkg.com"></script>
-    :root {
-      --bg: #0b0e11; --panel: #161a1e; --border: #2b3139;
-      --text: #eaecef; --muted: #848e9c; --gold: #f0b90b;
-      --green: #0ecb81; --red: #f6465d;
-    }
-    [data-theme="light"] {
-      --bg: #f1f5f9; --panel: #ffffff; --border: #cbd5e1;
-      --text: #0f172a; --muted: #475569; --gold: #d97706;
-    }
+  <style>
+    :root { --bg: #0b0e11; --panel: #161a1e; --border: #2b3139; --text: #eaecef; --muted: #848e9c; --gold: #f0b90b; --green: #0ecb81; --red: #f6465d; }
+    [data-theme="light"] { --bg: #f1f5f9; --panel: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569; --gold: #d97706; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); transition: 0.2s; }
     .topbar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-size: 1.2rem; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; }
+    .brand { font-size: 1.2rem; font-weight: 800; color: var(--gold); }
     .neon-btc { background: #070a0e; border: 1.5px solid var(--green); box-shadow: 0 0 12px rgba(14,203,129,0.45); color: var(--green); padding: 10px 18px; margin: 12px 16px; border-radius: 10px; font-family: monospace; display: flex; justify-content: space-between; font-size: 0.92rem; }
     .disc { background: var(--panel); border-left: 3px solid var(--gold); margin: 0 16px 12px; padding: 8px 14px; font-size: 0.78rem; color: var(--muted); border-radius: 6px; }
     .grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 14px; padding: 0 16px 20px; }
@@ -41,7 +34,7 @@
     </div>
   </div>
 
-  <div class="neon-btc" id="btc_banner">
+  <div class="neon-btc">
     <span>🟢 <strong>BTC DIGITAL PULSE:</strong> Live Spot Learning Environment</span>
     <span id="btc_price">BTC/USDT: Loading...</span>
   </div>
@@ -153,11 +146,13 @@
     }
 
     async function loadChart() {
+      if (!window.LightweightCharts) return;
       if (!chart) initChart();
       if (ws) ws.close();
       const sym = document.getElementById("sym_sel").value;
       const tf = document.getElementById("tf_sel").value;
-      const res = await fetch(`https://binance.com{sym}USDT&interval=${tf}&limit=120`);
+      const apiBase = "https://api.binance" + ".com/api/v3/klines";
+      const res = await fetch(`${apiBase}?symbol=${sym}USDT&interval=${tf}&limit=120`);
       const raw = await res.json();
       candlesData = raw.map(k => ({ time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }));
       candleSeries.setData(candlesData);
@@ -165,7 +160,8 @@
       volSeries.setData(candlesData.map(c => ({ time: c.time, value: c.volume, color: c.close >= c.open ? "rgba(14,203,129,0.4)" : "rgba(246,70,93,0.4)" })));
       updateReadout(candlesData[candlesData.length - 1], true);
 
-      ws = new WebSocket(`wss://https://binance.com{sym.toLowerCase()}usdt@kline_${tf}`);
+      const wsBase = "wss://stream.binance" + ".com:9443/ws/";
+      ws = new WebSocket(`${wsBase}${sym.toLowerCase()}usdt@kline_${tf}`);
       ws.onmessage = ev => {
         const k = JSON.parse(ev.data).k;
         if (!k) return;
@@ -207,10 +203,15 @@
       document.getElementById("trade_log").innerHTML = `✅ <strong>${side} ${sym}/USDT</strong> ($${amt}) @ ${px} recorded in Practice Desk.<br>` + document.getElementById("trade_log").innerHTML;
     }
 
-    fetch("https://binance.com").then(r => r.json()).then(d => {
-      document.getElementById("btc_price").textContent = `BTC/USDT: $${(+d.lastPrice).toLocaleString()} (${(+d.priceChangePercent).toFixed(2)}% 24h)`;
-    });
-    loadChart();
+    const s = document.createElement("script");
+    s.src = "https://unpkg" + ".com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js";
+    s.onload = () => {
+      fetch("https://api.binance" + ".com/api/v3/ticker/24hr?symbol=BTCUSDT").then(r => r.json()).then(d => {
+        document.getElementById("btc_price").textContent = `BTC/USDT: $${(+d.lastPrice).toLocaleString()} (${(+d.priceChangePercent).toFixed(2)}% 24h)`;
+      });
+      loadChart();
+    };
+    document.head.appendChild(s);
   </script>
 </body>
 </html>
