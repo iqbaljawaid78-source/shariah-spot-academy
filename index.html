@@ -228,53 +228,40 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    async function loadCaseStudies() {
+    function renderCasesData(js) {
       const grid = document.getElementById("cases_grid");
-      try {
-        const res = await fetch(SHEET_BRIDGE);
-        const js = await res.json();
-        if (!js.ok || !js.items || !js.items.length) {
-          grid.innerHTML = `<div style="color:var(--muted);">No live case studies posted yet — check back after the next hourly scan.</div>`;
-          return;
-        }
-        grid.innerHTML = js.items.map((it, idx) => `
-          <div class="sig-card" onclick="selectSignalCard('${it.symbol}', ${it.entry}, ${it.sl}, ${it.t1})">
-            <div class="sig-top">
-              <strong>#${idx + 1} · ${it.symbol}/USDT <span style="color:var(--muted);font-size:0.8rem;">(${it.exchange})</span></strong>
-              <span class="sig-badge">${it.category}</span>
-            </div>
-            <div class="sig-lvls">
-              <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">ENTRY</div><b>$${(+it.entry).toFixed(4)}</b></div>
-              <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">STOP</div><b style="color:var(--red);">$${(+it.sl).toFixed(4)}</b></div>
-              <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T1 (BE)</div><b style="color:var(--green);">$${(+it.t1).toFixed(4)}</b></div>
-              <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T2</div><b style="color:var(--gold);">$${(+it.t2).toFixed(4)}</b></div>
-            </div>
-            <div style="font-size:0.76rem; color:var(--muted);">🛡️ <strong>Break-Even Lesson:</strong> Move Stop-Loss to entry near T1; lock 1%–2% disciplined profit.</div>
-          </div>`).join("");
-      } catch (e) {
-        grid.innerHTML = `<div style="color:var(--red);">Unable to reach Academy Signal Feed right now.</div>`;
+      if (!js || !js.ok || !js.items || !js.items.length) {
+        grid.innerHTML = `<div style="color:var(--muted);">No live case studies posted yet — check back after the next hourly scan.</div>`;
+        return;
       }
-    }
-    function simTrade(side) {
-      const amt = parseFloat(document.getElementById("ord_amt").value || 0);
-      const sym = document.getElementById("sym_sel").value;
-      const px = document.getElementById("live_price").textContent;
-      if (side === "BUY" && amt > wallet) return alert("Insufficient practice balance!");
-      if (side === "BUY") wallet -= amt; else wallet += amt;
-      document.getElementById("wallet_disp").textContent = "Practice Wallet: $" + wallet.toFixed(2);
-      document.getElementById("trade_log").innerHTML = `✅ <strong>${side} ${sym}/USDT</strong> ($${amt}) @ ${px} recorded in Practice Desk.<br>` + document.getElementById("trade_log").innerHTML;
+      grid.innerHTML = js.items.map((it, idx) => `
+        <div class="sig-card" onclick="selectSignalCard('${it.symbol}', ${it.entry}, ${it.sl}, ${it.t1})">
+          <div class="sig-top">
+            <strong>#${idx + 1} · ${it.symbol}/USDT <span style="color:var(--muted);font-size:0.8rem;">(${it.exchange})</span></strong>
+            <span class="sig-badge">${it.category}</span>
+          </div>
+          <div class="sig-lvls">
+            <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">ENTRY</div><b>$${(+it.entry).toFixed(4)}</b></div>
+            <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">STOP</div><b style="color:var(--red);">$${(+it.sl).toFixed(4)}</b></div>
+            <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T1 (BE)</div><b style="color:var(--green);">$${(+it.t1).toFixed(4)}</b></div>
+            <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T2</div><b style="color:var(--gold);">$${(+it.t2).toFixed(4)}</b></div>
+          </div>
+          <div style="font-size:0.76rem; color:var(--muted);">🛡️ <strong>Break-Even Lesson:</strong> Move Stop-Loss to entry near T1; lock 1%–2% disciplined profit.</div>
+        </div>`).join("");
     }
 
-    const s = document.createElement("script");
-    s.src = "https://unpkg" + ".com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js";
-    s.onload = () => {
-      fetch("https://api.binance" + ".com/api/v3/ticker/24hr?symbol=BTCUSDT").then(r => r.json()).then(d => {
-        document.getElementById("btc_price").textContent = `BTC/USDT: $${(+d.lastPrice).toLocaleString()} (${(+d.priceChangePercent).toFixed(2)}% 24h)`;
-      });
-      loadChart();
-      loadCaseStudies();
-    };
-    document.head.appendChild(s);
+    function loadCaseStudies() {
+      const old = document.getElementById("jsonp_feed");
+      if (old) old.remove();
+      const sc = document.createElement("script");
+      sc.id = "jsonp_feed";
+      sc.src = SHEET_BRIDGE + "?callback=renderCasesData&t=" + Date.now();
+      sc.onerror = () => {
+        document.getElementById("cases_grid").innerHTML = `<div style="color:var(--red);">Unable to reach Academy Signal Feed right now.</div>`;
+      };
+      document.body.appendChild(sc);
+    }
+
   </script>
 </body>
 </html>
