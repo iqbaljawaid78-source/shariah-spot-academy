@@ -13,7 +13,7 @@
     .brand { font-size: 1.2rem; font-weight: 800; color: var(--gold); }
     .neon-btc { background: #070a0e; border: 1.5px solid var(--green); box-shadow: 0 0 12px rgba(14,203,129,0.45); color: var(--green); padding: 10px 18px; margin: 12px 16px; border-radius: 10px; font-family: monospace; display: flex; justify-content: space-between; font-size: 0.92rem; }
     .disc { background: var(--panel); border-left: 3px solid var(--gold); margin: 0 16px 12px; padding: 8px 14px; font-size: 0.78rem; color: var(--muted); border-radius: 6px; }
-    .grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 14px; padding: 0 16px 20px; }
+    .grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 14px; padding: 0 16px 16px; }
     @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
@@ -23,6 +23,14 @@
     .btn-green { background: var(--green); color: #fff; width: 100%; padding: 11px; margin-top: 8px; }
     .btn-red { background: var(--red); color: #fff; width: 100%; padding: 11px; margin-top: 8px; }
     .lesson-box { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: rgba(14,203,129,0.1); border-left: 3px solid var(--green); font-size: 0.85rem; }
+    .cases-wrap { padding: 0 16px 28px; }
+    .cases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; margin-top: 10px; }
+    .sig-card { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: 0.15s; }
+    .sig-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .sig-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .sig-badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; background: rgba(240,185,11,0.16); color: var(--gold); font-weight: 700; }
+    .sig-lvls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 0.78rem; margin-bottom: 8px; }
+    .sig-lvl { background: var(--bg); padding: 6px; border-radius: 6px; text-align: center; }
   </style>
 </head>
 <body>
@@ -95,7 +103,18 @@
     </div>
   </div>
 
+  <div class="cases-wrap">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>📡 Live Educational Case Studies (Click any card to load chart & levels)</h3>
+      <button class="btn btn-gold" onclick="loadCaseStudies()">🔄 Refresh Signals</button>
+    </div>
+    <div class="cases-grid" id="cases_grid">
+      <div style="color:var(--muted); font-size:0.88rem;">Loading live educational case studies from Academy Feed...</div>
+    </div>
+  </div>
+
   <script>
+    const SHEET_BRIDGE = "https://script.google" + ".com/macros/s/AKfycbycme-MHUJnDOihuj2HrfE-GsinV0eCQEzM2eNyQodr7H8U6hwI3lxMolZ8XpM5T86S/exec";
     let wallet = 300.0, chart, candleSeries, emaSeries, volSeries, ws, candlesData = [];
 
     function toggleTheme() {
@@ -145,7 +164,7 @@
       volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     }
 
-    async function loadChart() {
+    async function loadChart(presetLevels = null) {
       if (!window.LightweightCharts) return;
       if (!chart) initChart();
       if (ws) ws.close();
@@ -158,7 +177,12 @@
       candleSeries.setData(candlesData);
       emaSeries.setData(calcEMA(candlesData, 20));
       volSeries.setData(candlesData.map(c => ({ time: c.time, value: c.volume, color: c.close >= c.open ? "rgba(14,203,129,0.4)" : "rgba(246,70,93,0.4)" })));
-      updateReadout(candlesData[candlesData.length - 1], true);
+      updateReadout(candlesData[candlesData.length - 1], !presetLevels);
+      if (presetLevels) {
+        document.getElementById("lim_px").value = presetLevels.entry;
+        document.getElementById("tp_px").value = presetLevels.t1;
+        document.getElementById("sl_px").value = presetLevels.sl;
+      }
 
       const wsBase = "wss://stream.binance" + ".com:9443/ws/";
       ws = new WebSocket(`${wsBase}${sym.toLowerCase()}usdt@kline_${tf}`);
@@ -192,7 +216,45 @@
         ? `🟢 <strong>Live Candle Lesson (${sym}): READY FOR PRACTICE</strong> — Green candle with healthy RSI (${rsi.toFixed(1)}). Aim for a disciplined <strong>1%–2% profit target</strong> ($${(bar.close * 1.015).toFixed(4)}).`
         : `🟡 <strong>Live Candle Lesson (${sym}): WAIT FOR CONFIRMATION</strong> — Monitor candle close above golden EMA(20) and keep targets within <strong>1%–2%</strong>.`;
     }
+    function selectSignalCard(sym, entry, sl, t1) {
+      const sel = document.getElementById("sym_sel");
+      if (![...sel.options].some(o => o.value === sym)) {
+        const opt = document.createElement("option");
+        opt.value = sym; opt.textContent = `${sym} / USDT`;
+        sel.appendChild(opt);
+      }
+      sel.value = sym;
+      loadChart({ entry: entry, sl: sl, t1: t1 });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
+    async function loadCaseStudies() {
+      const grid = document.getElementById("cases_grid");
+      try {
+        const res = await fetch(SHEET_BRIDGE);
+        const js = await res.json();
+        if (!js.ok || !js.items || !js.items.length) {
+          grid.innerHTML = `<div style="color:var(--muted);">No live case studies posted yet — check back after the next hourly scan.</div>`;
+          return;
+        }
+        grid.innerHTML = js.items.map((it, idx) => `
+          <div class="sig-card" onclick="selectSignalCard('${it.symbol}', ${it.entry}, ${it.sl}, ${it.t1})">
+            <div class="sig-top">
+              <strong>#${idx + 1} · ${it.symbol}/USDT <span style="color:var(--muted);font-size:0.8rem;">(${it.exchange})</span></strong>
+              <span class="sig-badge">${it.category}</span>
+            </div>
+            <div class="sig-lvls">
+              <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">ENTRY</div><b>$${(+it.entry).toFixed(4)}</b></div>
+              <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">STOP</div><b style="color:var(--red);">$${(+it.sl).toFixed(4)}</b></div>
+              <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T1 (BE)</div><b style="color:var(--green);">$${(+it.t1).toFixed(4)}</b></div>
+              <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T2</div><b style="color:var(--gold);">$${(+it.t2).toFixed(4)}</b></div>
+            </div>
+            <div style="font-size:0.76rem; color:var(--muted);">🛡️ <strong>Break-Even Lesson:</strong> Move Stop-Loss to entry near T1; lock 1%–2% disciplined profit.</div>
+          </div>`).join("");
+      } catch (e) {
+        grid.innerHTML = `<div style="color:var(--red);">Unable to reach Academy Signal Feed right now.</div>`;
+      }
+    }
     function simTrade(side) {
       const amt = parseFloat(document.getElementById("ord_amt").value || 0);
       const sym = document.getElementById("sym_sel").value;
@@ -210,6 +272,7 @@
         document.getElementById("btc_price").textContent = `BTC/USDT: $${(+d.lastPrice).toLocaleString()} (${(+d.priceChangePercent).toFixed(2)}% 24h)`;
       });
       loadChart();
+      loadCaseStudies();
     };
     document.head.appendChild(s);
   </script>
