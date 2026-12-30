@@ -113,7 +113,7 @@
     </div>
   </div>
   <script>
-    const SHEET_BRIDGE = "https://script.google.com/macros/s/AKfycbziNqJR8_x4QhkvIyT1pcarrbcROs_nQbsgOAtRuN8zm6BBIxJJQ_DpGST01uyYVg2b/exec";
+    const SHEET_ID = "shariah-sheets-bot@ancient-ceiling-448805-p1.iam.gserviceaccount.com";
     let wallet = 300.0, chart, candleSeries, emaSeries, volSeries, ws, candlesData = [];
 
     function toggleTheme() {
@@ -162,7 +162,6 @@
       volSeries = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "" });
       volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     }
-
     async function loadChart(presetLevels = null) {
       if (!window.LightweightCharts) return;
       if (!chart) initChart();
@@ -227,32 +226,69 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function renderCasesData(js) {
-      const grid = document.getElementById("cases_grid");
-      if (!js || !js.ok || !js.items || !js.items.length) {
-        grid.innerHTML = `<div style="color:var(--muted);">No live case studies posted yet — check back after the next hourly scan.</div>`;
-        return;
-      }
-      grid.innerHTML = js.items.map((it, idx) => `
-        <div class="sig-card" onclick="selectSignalCard('${it.symbol}', ${it.entry}, ${it.sl}, ${it.t1})">
-          <div class="sig-top"><strong>#${idx + 1} · ${it.symbol}/USDT (${it.exchange})</strong><span class="sig-badge">${it.category}</span></div>
-          <div class="sig-lvls">
-            <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">ENTRY</div><b>$${(+it.entry).toFixed(4)}</b></div>
-            <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">STOP</div><b style="color:var(--red);">$${(+it.sl).toFixed(4)}</b></div>
-            <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T1 (BE)</div><b style="color:var(--green);">$${(+it.t1).toFixed(4)}</b></div>
-            <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T2</div><b style="color:var(--gold);">$${(+it.t2).toFixed(4)}</b></div>
-          </div>
-          <div style="font-size:0.76rem; color:var(--muted);">🛡️ <strong>Break-Even Lesson:</strong> Move Stop-Loss to entry near T1; lock 1%–2% disciplined profit.</div>
-        </div>`).join("");
-    }
-
     function loadCaseStudies() {
-      const old = document.getElementById("jsonp_feed");
+      const grid = document.getElementById("cases_grid");
+      const old = document.getElementById("gviz_feed");
       if (old) old.remove();
+
+      window.google = window.google || {};
+      window.google.visualization = window.google.visualization || {};
+      window.google.visualization.Query = {
+        setResponse: function(resp) {
+          if (!resp || !resp.table || !resp.table.rows) {
+            grid.innerHTML = `<div style="color:var(--muted);">No live case studies posted yet.</div>`;
+            return;
+          }
+          const cols = resp.table.cols.map(c => String(c.label || "").trim().toLowerCase());
+          const iSym = cols.indexOf("symbol"), iEx = cols.indexOf("exchange"), iSrc = cols.indexOf("source");
+          const iEnt = cols.indexOf("entry"), iSl = cols.indexOf("sl"), iT1 = cols.indexOf("t1"), iT2 = cols.indexOf("t2");
+          const iFlg = cols.indexOf("flags");
+
+          const items = [], seen = {};
+          const rows = resp.table.rows;
+          for (let i = rows.length - 1; i >= 0 && items.length < 24; i--) {
+            const c = rows[i].c || [];
+            const val = idx => (idx >= 0 && c[idx] && c[idx].v !== null) ? c[idx].v : "";
+            const src = String(val(iSrc)).trim().toUpperCase();
+            if (!["FEED", "AUTO", "MOM", "TOP", "RS"].includes(src)) continue;
+            const sym = String(val(iSym)).trim().toUpperCase();
+            const entry = parseFloat(val(iEnt) || 0);
+            if (!sym || seen[sym] || entry <= 0) continue;
+            seen[sym] = true;
+
+            const flg = String(val(iFlg)).toLowerCase();
+            let cat = "OPTIMAL";
+            if (flg.includes("momentum") || src === "MOM") cat = "MOMENTUM";
+            else if (flg.includes("top_movers") || src === "TOP") cat = "TOP MOVERS";
+            else if (flg.includes("rs") || src === "RS") cat = "BTC-INDEPENDENT";
+
+            items.push({
+              symbol: sym, exchange: String(val(iEx) || "Binance"), category: cat,
+              entry: entry, sl: parseFloat(val(iSl) || 0), t1: parseFloat(val(iT1) || 0), t2: parseFloat(val(iT2) || 0)
+            });
+          }
+          if (!items.length) {
+            grid.innerHTML = `<div style="color:var(--muted);">No active case studies right now — check back after the next hourly scan.</div>`;
+            return;
+          }
+          grid.innerHTML = items.map((it, idx) => `
+            <div class="sig-card" onclick="selectSignalCard('${it.symbol}', ${it.entry}, ${it.sl}, ${it.t1})">
+              <div class="sig-top"><strong>#${idx + 1} · ${it.symbol}/USDT (${it.exchange})</strong><span class="sig-badge">${it.category}</span></div>
+              <div class="sig-lvls">
+                <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">ENTRY</div><b>$${it.entry.toFixed(4)}</b></div>
+                <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">STOP</div><b style="color:var(--red);">$${it.sl.toFixed(4)}</b></div>
+                <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T1 (BE)</div><b style="color:var(--green);">$${it.t1.toFixed(4)}</b></div>
+                <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T2</div><b style="color:var(--gold);">$${it.t2.toFixed(4)}</b></div>
+              </div>
+              <div style="font-size:0.76rem; color:var(--muted);">🛡️ <strong>Break-Even Lesson:</strong> Move Stop-Loss to entry near T1; lock 1%–2% disciplined profit.</div>
+            </div>`).join("");
+        }
+      };
+
       const sc = document.createElement("script");
-      sc.id = "jsonp_feed";
-      sc.src = SHEET_BRIDGE + "?callback=renderCasesData&t=" + Date.now();
-      sc.onerror = () => { document.getElementById("cases_grid").innerHTML = `<div style="color:var(--red);">Unable to reach Academy Signal Feed right now.</div>`; };
+      sc.id = "gviz_feed";
+      sc.src = "https://docs.google" + ".com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?sheet=trades&tqx=out:json&t=" + Date.now();
+      sc.onerror = () => { grid.innerHTML = `<div style="color:var(--red);">Please ensure Google Sheet is shared as 'Anyone with the link (Viewer)'.</div>`; };
       document.body.appendChild(sc);
     }
 
