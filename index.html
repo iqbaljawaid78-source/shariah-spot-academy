@@ -846,9 +846,48 @@
     }
     function resetPracticeAccount() { state.wallet = state.cap; state.holdings = {}; state.orders = []; saveState(); }
 
+    loadChart = async function(presetLevels = null) {
+      if (!window.LightweightCharts) return;
+      if (!chart) initChart();
+      if (ws) ws.close();
+      const sym = document.getElementById("sym_sel").value, tf = document.getElementById("tf_sel").value;
+      setBnSide(bnSide);
+      const api = "https://api.binance" + ".com/api/v3/klines";
+      const res = await fetch(`${api}?symbol=${sym}USDT&interval=${tf}&limit=140`);
+      const raw = await res.json();
+      candlesData = raw.map(k => ({ time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }));
+      const e20 = calcEMA(candlesData, 20), e50 = calcEMA(candlesData, 50), rsiArr = calcRSISeries(candlesData, 14);
+      candleSeries.setData(candlesData); ema20Series.setData(e20); ema50Series.setData(e50); rsiSeries.setData(rsiArr);
+      volSeries.setData(candlesData.map(c => ({ time: c.time, value: c.volume, color: c.close >= c.open ? "rgba(14,203,129,0.4)" : "rgba(246,70,93,0.4)" })));
+      updateReadout(candlesData[candlesData.length - 1], e20, e50, rsiArr, !presetLevels);
+      if (presetLevels) {
+        document.getElementById("lim_px").value = fmtPx(presetLevels.entry);
+        document.getElementById("tp_px").value = fmtPx(presetLevels.t1);
+        document.getElementById("sl_px").value = fmtPx(presetLevels.sl);
+        drawChartLevels(presetLevels.entry, presetLevels.sl, presetLevels.t1);
+      } else { const lc = candlesData[candlesData.length - 1].close; drawChartLevels(lc * 0.99, lc * 0.985, lc * 1.016); }
+
+      const wsBase = "wss://stream.binance" + ".com:9443/ws/";
+      ws = new WebSocket(`${wsBase}${sym.toLowerCase()}usdt@kline_${tf}`);
+      ws.onmessage = ev => {
+        const k = JSON.parse(ev.data).k; if (!k) return;
+        const bar = { time: Math.floor(k.t / 1000), open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v };
+        candleSeries.update(bar);
+        volSeries.update({ time: bar.time, value: bar.volume, color: bar.close >= bar.open ? "rgba(14,203,129,0.4)" : "rgba(246,70,93,0.4)" });
+        if (candlesData[candlesData.length - 1].time === bar.time) candlesData[candlesData.length - 1] = bar; else candlesData.push(bar);
+        const ne20 = calcEMA(candlesData, 20), ne50 = calcEMA(candlesData, 50), nrsi = calcRSISeries(candlesData, 14);
+        ema20Series.setData(ne20); ema50Series.setData(ne50); rsiSeries.setData(nrsi);
+        updateReadout(bar, ne20, ne50, nrsi, false);
+      };
+    };
+
     const s = document.createElement("script");
     s.src = "https://unpkg" + ".com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js";
-    s.onload = () => { document.documentElement.setAttribute("data-theme", "dark"); updateAuthUI(); refreshAuditUI(); loadChart(); loadCaseStudies(); setInterval(loadCaseStudies, 300000); };
+    s.onload = () => {
+      updateAuthUI(); refreshAuditUI(); loadChart(); loadCaseStudies();
+      setInterval(loadCaseStudies, 300000);
+      setInterval(monitorAutoTPSL, 10000);
+    };
     document.head.appendChild(s);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
   </script>
