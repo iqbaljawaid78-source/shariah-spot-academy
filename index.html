@@ -155,7 +155,10 @@
             <option value="BNB">BNB / USDT</option><option value="XRP">XRP / USDT</option><option value="ADA">ADA / USDT</option>
           </select>
           <select id="tf_sel" onchange="loadChart()">
-            <option value="15m">15m</option><option value="1h" selected>1h</option><option value="4h">4h</option>
+            <option value="15m">15m</option>
+            <option value="1h" selected>1h</option>
+            <option value="4h">4h</option>
+            <option value="1d">1d</option>
           </select>
           <button class="f-pill" onclick="toggleLandscapeChart()">⛶ Landscape / Fullscreen</button>
           <span id="live_price" style="font-size:1.12rem; font-weight:800; color:var(--green); margin-left:auto;">$0.00</span>
@@ -635,69 +638,85 @@
       document.getElementById("edu_lab_grid").innerHTML = lab1 + lab2 + lab3 + lab4;
     }
 
-    const QUANT_POOL = ["BTC","ETH","SOL","BNB","XRP","ADA","AVAX","LINK","DOT","TON","TRX","ATOM","NEAR","APT","SUI","ARB","OP","POL","RENDER","FET","INJ","TIA","SEI","IMX","ALGO","VET","FIL","HBAR","ICP","AAVE","UNI","MKR","GRT","STX","RUNE","LDO","CELO","JTO","ENA","WIF"];
+    const QUANT_POOL = [
+      "BTC","ETH","SOL","BNB","XRP","ADA","AVAX","LINK","DOT","TON","TRX","ATOM","NEAR","APT","SUI","ARB","OP","POL",
+      "RENDER","FET","INJ","TIA","SEI","IMX","ALGO","VET","FIL","HBAR","ICP","AAVE","UNI","MKR","GRT","STX","RUNE","LDO",
+      "CELO","JTO","ENA","WIF","PEPE","BONK","FLOKI","SHIB","DOGE","LTC","BCH","ETC","XLM","EOS","XTZ","THETA","FLOW",
+      "EGLD","AXS","SAND","MANA","GALA","CHZ","ENJ","CRV","COMP","SNX","SUSHI","1INCH","DYDX","GMX","PENDLE","JUP","PYTH",
+      "WLD","STRK","MANTA","ALT","PIXEL","PORTAL","AEVO","ETHFI","BOME","TAO","AR","AKT","KAS","CFX","ROSE","OASIS","ZIL",
+      "IOTA","KAVA","ONE","CELR","ANKR","SKL","LRC","BAT","ZRX","KNC","BAND","OCEAN","AGIX","RLC","COTI","CHR","DENT",
+      "HOT","RVN","SC","STORJ","ANKR","GLMR","MOVR","ASTR","MINA","QNT","XDC","HNT","IOTX","FLUX","POWR","API3","UMA"
+    ];
 
-    loadChart = async function(presetLevels = null) {
-      if (!window.LightweightCharts) return;
-      if (!chart) initChart();
-      if (ws) ws.close();
-      const sym = document.getElementById("sym_sel").value, tf = document.getElementById("tf_sel").value;
-      setBnSide(bnSide);
-      const res = await fetch("https://api.binance" + `.com/api/v3/klines?symbol=${sym}USDT&interval=${tf}&limit=140`);
-      const raw = await res.json();
-      candlesData = raw.map(k => ({ time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }));
-      const e20 = calcEMA(candlesData, 20), e50 = calcEMA(candlesData, 50), rsiArr = calcRSISeries(candlesData, 14);
-      candleSeries.setData(candlesData); ema20Series.setData(e20); ema50Series.setData(e50); rsiSeries.setData(rsiArr);
-      volSeries.setData(candlesData.map(c => ({ time: c.time, value: c.volume, color: c.close >= c.open ? "rgba(14,203,129,0.4)" : "rgba(246,70,93,0.4)" })));
-      updateReadout(candlesData[candlesData.length - 1], e20, e50, rsiArr, !presetLevels);
-      if (presetLevels) {
-        document.getElementById("lim_px").value = fmtPx(presetLevels.entry);
-        document.getElementById("tp_px").value = fmtPx(presetLevels.t1);
-        document.getElementById("sl_px").value = fmtPx(presetLevels.sl);
-        drawChartLevels(presetLevels.entry, presetLevels.sl, presetLevels.t1);
-      } else { const lc = candlesData[candlesData.length - 1].close; drawChartLevels(lc * 0.99, lc * 0.985, lc * 1.016); }
-
-      ws = new WebSocket("wss://stream.binance" + `.com:9443/ws/${sym.toLowerCase()}usdt@kline_${tf}`);
-      ws.onmessage = ev => {
-        const k = JSON.parse(ev.data).k; if (!k) return;
-        const bar = { time: Math.floor(k.t / 1000), open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v };
-        candleSeries.update(bar);
-        volSeries.update({ time: bar.time, value: bar.volume, color: bar.close >= bar.open ? "rgba(14,203,129,0.4)" : "rgba(246,70,93,0.4)" });
-        if (candlesData[candlesData.length - 1].time === bar.time) candlesData[candlesData.length - 1] = bar; else candlesData.push(bar);
-        const ne20 = calcEMA(candlesData, 20), ne50 = calcEMA(candlesData, 50), nrsi = calcRSISeries(candlesData, 14);
-        ema20Series.setData(ne20); ema50Series.setData(ne50); rsiSeries.setData(nrsi);
-        updateReadout(bar, ne20, ne50, nrsi, false);
-      };
-    };
+    function calcADX(bars, period = 14) {
+      if (bars.length < period * 2) return 22;
+      let trList = [], pdmList = [], ndmList = [];
+      for (let i = 1; i < bars.length; i++) {
+        const up = bars[i].high - bars[i - 1].high, dn = bars[i - 1].low - bars[i].low;
+        pdmList.push(up > dn && up > 0 ? up : 0);
+        ndmList.push(dn > up && dn > 0 ? dn : 0);
+        trList.push(Math.max(bars[i].high - bars[i].low, Math.abs(bars[i].high - bars[i - 1].close), Math.abs(bars[i].low - bars[i - 1].close)));
+      }
+      const sum = a => a.slice(-period).reduce((x, y) => x + y, 0);
+      const tr14 = sum(trList) || 1, pdi = (sum(pdmList) / tr14) * 100, ndi = (sum(ndmList) / tr14) * 100;
+      const denom = (pdi + ndi) || 1;
+      return (Math.abs(pdi - ndi) / denom) * 100;
+    }
 
     async function analyzeCoinLive(sym, btcChg24) {
       try {
         const api = "https://api.binance" + ".com/api/v3/klines";
-        const [r15, r1h] = await Promise.all([fetch(`${api}?symbol=${sym}USDT&interval=15m&limit=60`).then(r => r.json()), fetch(`${api}?symbol=${sym}USDT&interval=1h&limit=60`).then(r => r.json())]);
-        if (!Array.isArray(r15) || r15.length < 30 || !Array.isArray(r1h) || r1h.length < 30) return null;
-        const c15 = r15.map(k => ({ close: +k[4], high: +k[2], low: +k[3], vol: +k[5] })), c1h = r1h.map(k => ({ close: +k[4], high: +k[2], low: +k[3], vol: +k[5] }));
+        const [r15, r1h, r4h, r1d] = await Promise.all([
+          fetch(`${api}?symbol=${sym}USDT&interval=15m&limit=60`).then(r => r.json()),
+          fetch(`${api}?symbol=${sym}USDT&interval=1h&limit=60`).then(r => r.json()),
+          fetch(`${api}?symbol=${sym}USDT&interval=4h&limit=55`).then(r => r.json()),
+          fetch(`${api}?symbol=${sym}USDT&interval=1d&limit=55`).then(r => r.json())
+        ]);
+        if (!Array.isArray(r15) || r15.length < 35 || !Array.isArray(r1h) || r1h.length < 35 || !Array.isArray(r4h) || r4h.length < 30 || !Array.isArray(r1d) || r1d.length < 25) return null;
+
+        const mapB = arr => arr.map(k => ({ close: +k[4], high: +k[2], low: +k[3], vol: +k[5] }));
+        const c15 = mapB(r15), c1h = mapB(r1h), c4h = mapB(r4h), c1d = mapB(r1d);
         const entry = c15[c15.length - 1].close;
-        const e20_15 = calcEMA(c15, 20), e50_15 = calcEMA(c15, 50), e20_1h = calcEMA(c1h, 20), e50_1h = calcEMA(c1h, 50);
-        const v20_15 = e20_15[e20_15.length - 1].value, v50_15 = e50_15[e50_15.length - 1].value;
-        const v20_1h = e20_1h[e20_1h.length - 1].value, v50_1h = e50_1h[e50_1h.length - 1].value;
+
+        const adx1h = calcADX(c1h, 14);
+        if (adx1h < 18) return null; // Filter out weak/choppy sideways markets
+
+        const lastV = arr => arr[arr.length - 1].value;
+        const e20_15 = lastV(calcEMA(c15, 20)), e50_15 = lastV(calcEMA(c15, 50));
+        const e20_1h = lastV(calcEMA(c1h, 20)), e50_1h = lastV(calcEMA(c1h, 50));
+        const e20_4h = lastV(calcEMA(c4h, 20)), e50_4h = lastV(calcEMA(c4h, 50));
+        const e20_1d = lastV(calcEMA(c1d, 20));
+
         const r15Arr = calcRSISeries(c15, 14), r1hArr = calcRSISeries(c1h, 14);
-        const rsi15 = r15Arr.length ? r15Arr[r15Arr.length - 1].value : 50, rsi1h = r1hArr.length ? r1hArr[r1hArr.length - 1].value : 50;
+        const rsi15 = r15Arr.length ? lastV(r15Arr) : 50, rsi1h = r1hArr.length ? lastV(r1hArr) : 50;
         const avgVol = c15.slice(-21, -1).reduce((a, b) => a + b.vol, 0) / 20 || 1, volRatio = c15[c15.length - 1].vol / avgVol;
+
         let atrSum = 0;
         for (let i = c1h.length - 14; i < c1h.length; i++) atrSum += Math.max(c1h[i].high - c1h[i].low, Math.abs(c1h[i].high - c1h[i - 1].close), Math.abs(c1h[i].low - c1h[i - 1].close));
         const atrPct = Math.min(0.022, Math.max(0.010, (atrSum / 14) / entry));
+
+        // 5-Point Institutional Quant Score (includes 4H & 1D alignment + ADX)
         let pts = 0;
-        if (entry > v20_15 && v20_15 > v50_15) pts++;
-        if (entry > v20_1h && v20_1h > v50_1h) pts++;
-        if (rsi15 >= 48 && rsi15 <= 68) pts++;
-        if (rsi1h >= 48 && rsi1h <= 70) pts++;
-        if (volRatio >= 1.15) pts++;
-        const tierNum = Math.max(1, pts), chg1h = ((entry - c1h[c1h.length - 4].close) / c1h[c1h.length - 4].close) * 100;
+        if (entry > e20_15 && e20_15 > e50_15) pts++;
+        if (entry > e20_1h && e20_1h > e50_1h) pts++;
+        if (entry > e20_4h && e20_4h >= e50_4h) pts++;
+        if (entry > e20_1d) pts++;
+        if (rsi15 >= 48 && rsi15 <= 68 && rsi1h <= 70 && volRatio >= 1.15) pts++;
+        const tierNum = Math.max(1, pts);
+
+        const chg1h = ((entry - c1h[c1h.length - 4].close) / c1h[c1h.length - 4].close) * 100;
         let cat = "OPTIMAL", prio = 1;
-        if (btcChg24 < -0.5 && chg1h > 1.2) { cat = "BTC-INDEPENDENT"; prio = 2; }
-        else if (volRatio >= 1.65 && rsi15 >= 55) { cat = "MOMENTUM"; prio = 3; }
+        if (btcChg24 < -0.5 && chg1h > 1.2 && entry > e20_4h) { cat = "BTC-INDEPENDENT"; prio = 2; }
+        else if (volRatio >= 1.65 && rsi15 >= 55 && adx1h >= 24) { cat = "MOMENTUM"; prio = 3; }
         else if (chg1h >= 1.8) { cat = "TOP MOVERS"; prio = 4; }
-        return { symbol: sym, exchange: "Binance", category: cat, prio, tier: `${tierNum}/5`, tierNum, btc_regime: btcChg24 >= 0 ? "BULLISH" : "CAUTIOUS", entry, sl: entry * (1 - atrPct), t1: entry * 1.016, t2: entry * 1.022, rsi15: rsi15.toFixed(1), volRatio: volRatio.toFixed(2) };
+
+        return {
+          symbol: sym, exchange: "Binance", category: cat, prio, tier: `${tierNum}/5`, tierNum,
+          btc_regime: btcChg24 >= 0 ? "BULLISH" : "CAUTIOUS",
+          entry, sl: entry * (1 - atrPct), t1: entry * 1.016, t2: entry * 1.022,
+          rsi15: rsi15.toFixed(1), adx1h: adx1h.toFixed(1), volRatio: volRatio.toFixed(2),
+          htfOk: (entry > e20_4h && entry > e20_1d)
+        };
       } catch (e) { return null; }
     }
     function openCoinTerminal(sym, locked) {
@@ -707,7 +726,7 @@
       const sel = document.getElementById("sym_sel");
       if (![...sel.options].some(o => o.value === sym)) { const o = document.createElement("option"); o.value = sym; o.textContent = `${sym} / USDT`; sel.appendChild(o); }
       sel.value = sym;
-      document.getElementById("focus_title").textContent = `📊 ${sym}/USDT — Binance Spot Terminal & Educational Lab (${it.category} · ${it.tier})`;
+      document.getElementById("focus_title").textContent = `📊 ${sym}/USDT — Binance Spot Terminal & Lab (${it.category} · ${it.tier} · ADX ${it.adx1h})`;
       document.getElementById("coin_focus_bar").style.display = "flex";
       document.getElementById("coin_edu_lab").style.display = "block";
       document.getElementById("all_signals_section").style.display = "none";
@@ -721,15 +740,15 @@
     function renderFilteredCases() {
       const grid = document.getElementById("cases_grid");
       const list = activeFilter === "ALL" ? allCases : allCases.filter(x => x.category === activeFilter);
-      if (!list.length) { grid.innerHTML = `<div style="color:var(--muted);">No setups in ${activeFilter} right now.</div>`; return; }
+      if (!list.length) { grid.innerHTML = `<div style="color:var(--muted);">No strong ADX setups in ${activeFilter} right now.</div>`; return; }
       const pm = member ? (PLAN_META[member.plan] || PLAN_META.FREE) : PLAN_META.GUEST;
       const clsMap = { "OPTIMAL": "cat-OPTIMAL", "BTC-INDEPENDENT": "cat-INDEPENDENT", "MOMENTUM": "cat-MOMENTUM", "TOP MOVERS": "cat-TOPMOVERS" };
       const colMap = { "OPTIMAL": "#f0b90b", "BTC-INDEPENDENT": "#c084fc", "MOMENTUM": "#22d3ee", "TOP MOVERS": "#34d399" };
       grid.innerHTML = list.map((it, idx) => {
-        const locked = idx >= pm.maxSigs, isOne = it.btc_regime !== "BULLISH" || it.category === "MOMENTUM" || it.tierNum <= 2;
+        const locked = idx >= pm.maxSigs, isOne = it.btc_regime !== "BULLISH" || it.category === "MOMENTUM" || !it.htfOk;
         const advTxt = locked ? `🔒 LOCKED — Sign In with Starter / Pro Plan` : (isOne ? `⚡ ADVISOR: +1.0% NET ($${fmtPx(it.entry * 1.012)})` : `🚀 ADVISOR: +2.0% NET ($${fmtPx(it.t2)})`);
         return `<div class="sig-card ${clsMap[it.category] || 'cat-OPTIMAL'} ${locked ? 'sig-locked' : ''}" onclick="openCoinTerminal('${it.symbol}', ${locked})">
-          <div class="sig-top"><strong>#${idx + 1} · ${it.symbol}/USDT <span style="color:var(--muted);font-size:0.75rem;">(RSI ${it.rsi15} · ${it.volRatio}x)</span></strong><span class="sig-badge" style="color:${colMap[it.category]};background:rgba(255,255,255,0.06);">${it.category} · ${it.tier}</span></div>
+          <div class="sig-top"><strong>#${idx + 1} · ${it.symbol}/USDT <span style="color:var(--muted);font-size:0.73rem;">(ADX ${it.adx1h} · RSI ${it.rsi15})</span></strong><span class="sig-badge" style="color:${colMap[it.category]};background:rgba(255,255,255,0.06);">${it.category} · ${it.tier}</span></div>
           <div class="advice-pill ${isOne ? 'adv-1' : 'adv-2'}">${advTxt}</div>
           <div class="sig-lvls">
             <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">ENTRY</div><b>${locked ? '••••' : '$' + fmtPx(it.entry)}</b></div>
@@ -737,35 +756,46 @@
             <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T1 (+1.4%)</div><b style="color:var(--green);">${locked ? '••••' : '$' + fmtPx(it.t1)}</b></div>
             <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T2 (+2.0%)</div><b style="color:var(--gold);">${locked ? '••••' : '$' + fmtPx(it.t2)}</b></div>
           </div>
-          <div style="font-size:0.74rem; color:var(--muted);">${locked ? '🔐 Click to Sign In & unlock.' : '📊 Click to open Binance Spot Terminal & Deep Educational Lab.'}</div>
+          <div style="font-size:0.73rem; color:var(--muted);">${locked ? '🔐 Click to Sign In & unlock.' : (it.htfOk ? '✅ 4H & 1D Bullish Aligned · Auto TP/SL Ready' : '⚠️ Caution: 4H/1D Resistance · Prefer +1.0% Net')}</div>
         </div>`;
       }).join("");
     }
 
     async function loadCaseStudies() {
       const grid = document.getElementById("cases_grid");
-      grid.innerHTML = `<div style="color:var(--gold); font-size:0.88rem;">⚡ Scanning 40 Halal Spot pairs on live Binance candles...</div>`;
+      const uniquePool = [...new Set(QUANT_POOL)];
+      grid.innerHTML = `<div style="color:var(--gold); font-size:0.88rem;">⚡ Scanning ${uniquePool.length} Halal Spot pairs (15m + 1H + 4H + 1D + ADX 14)...</div>`;
       try {
-        const bRes = await fetch("https://api.binance" + ".com/api/v3/ticker/24hr?symbol=BTCUSDT").then(r => r.json());
-        const btcChg = parseFloat(bRes.priceChangePercent || 0);
-        document.getElementById("btc_price").textContent = `BTC/USDT: $${(+bRes.lastPrice).toLocaleString()} (${btcChg >= 0 ? '+' : ''}${btcChg.toFixed(2)}% 24h)`;
-        const valid = (await Promise.all(QUANT_POOL.map(s => analyzeCoinLive(s, btcChg)))).filter(Boolean);
-        valid.sort((a, b) => (a.prio - b.prio) || (b.tierNum - a.tierNum) || (b.volRatio - a.volRatio));
+        const tickers = await fetch("https://api.binance" + ".com/api/v3/ticker/24hr").then(r => r.json());
+        const tMap = {}; tickers.forEach(t => { tMap[t.symbol] = t; });
+        const btc = tMap["BTCUSDT"] || { lastPrice: 0, priceChangePercent: 0 };
+        const btcChg = parseFloat(btc.priceChangePercent || 0);
+        document.getElementById("btc_price").textContent = `BTC/USDT: $${(+btc.lastPrice).toLocaleString()} (${btcChg >= 0 ? '+' : ''}${btcChg.toFixed(2)}% 24h)`;
+
+        const ranked = uniquePool.filter(s => tMap[s + "USDT"] && parseFloat(tMap[s + "USDT"].quoteVolume) > 1500000)
+          .sort((a, b) => Math.abs(parseFloat(tMap[b + "USDT"].priceChangePercent)) - Math.abs(parseFloat(tMap[a + "USDT"].priceChangePercent)))
+          .slice(0, 55);
+
+        const valid = (await Promise.all(ranked.map(s => analyzeCoinLive(s, btcChg)))).filter(Boolean);
+        valid.sort((a, b) => (a.prio - b.prio) || (b.tierNum - a.tierNum) || (parseFloat(b.adx1h) - parseFloat(a.adx1h)));
         allCases = valid;
-        document.getElementById("sync_stamp").textContent = `· Live Quant Scan (${valid.length} pairs) @ ` + new Date().toLocaleTimeString();
+        document.getElementById("sync_stamp").textContent = `· Pro Quant Scan (${valid.length}/${uniquePool.length} Halal pairs) @ ` + new Date().toLocaleTimeString();
         renderFilteredCases();
       } catch (e) { grid.innerHTML = `<div style="color:var(--red);">Scanner busy — click Force Sync.</div>`; }
     }
-
     function execBnOrder() {
       const amt = parseFloat(document.getElementById("ord_amt").value || 0), sym = document.getElementById("sym_sel").value;
       const px = parseFloat(document.getElementById("live_price").textContent.replace("$", "") || 0);
+      const tpVal = parseFloat(document.getElementById("tp_px").value || 0);
+      const slVal = parseFloat(document.getElementById("sl_px").value || 0);
       if (amt < 5 || px <= 0) return alert("Enter a valid practice amount.");
       let pnlStr = "—", pnlNum = 0;
+
       if (bnSide === "BUY") {
         if (amt > state.wallet) return alert("Insufficient practice USDT!");
-        state.wallet -= amt; const prev = state.holdings[sym] || { qty: 0, cost: 0 };
-        state.holdings[sym] = { qty: prev.qty + (amt / px), cost: prev.cost + amt };
+        state.wallet -= amt;
+        const prev = state.holdings[sym] || { qty: 0, cost: 0, tp: 0, sl: 0 };
+        state.holdings[sym] = { qty: prev.qty + (amt / px), cost: prev.cost + amt, tp: tpVal > px ? tpVal : prev.tp, sl: slVal > 0 && slVal < px ? slVal : prev.sl };
       } else {
         const h = state.holdings[sym]; if (!h || h.qty <= 0) return alert(`No ${sym} holding available!`);
         const sellVal = Math.min(amt, h.qty * px), sellQty = sellVal / px, avgBuy = h.cost / h.qty;
@@ -777,6 +807,32 @@
       document.getElementById("trade_log").innerHTML = `✅ <strong>${bnSide} ${sym}</strong> ($${amt.toFixed(2)}) @ $${fmtPx(px)} (${pnlStr})<br>` + document.getElementById("trade_log").innerHTML;
     }
 
+    async function monitorAutoTPSL() {
+      const syms = Object.keys(state.holdings);
+      if (!syms.length) return;
+      try {
+        const arr = await fetch("https://api.binance" + ".com/api/v3/ticker/price").then(r => r.json());
+        const pxMap = {}; arr.forEach(x => { pxMap[x.symbol] = parseFloat(x.price); });
+        let triggered = false;
+        for (const sym of syms) {
+          const h = state.holdings[sym], lp = pxMap[sym + "USDT"];
+          if (!h || !lp) continue;
+          const hitTP = h.tp > 0 && lp >= h.tp, hitSL = h.sl > 0 && lp <= h.sl;
+          if (hitTP || hitSL) {
+            const sellVal = h.qty * lp, pnlNum = sellVal - h.cost;
+            const tag = hitTP ? "🎯 AUTO-TP" : "🛑 AUTO-SL";
+            const pnlStr = `${tag} ${(pnlNum >= 0 ? "+$" : "-$") + Math.abs(pnlNum).toFixed(2)}`;
+            state.wallet += sellVal;
+            state.orders.unshift({ time: new Date().toLocaleTimeString(), side: "SELL", sym, px: fmtPx(lp), amt: sellVal.toFixed(2), pnl: pnlStr, pnlNum });
+            delete state.holdings[sym];
+            triggered = true;
+            document.getElementById("trade_log").innerHTML = `⚡ <strong>${tag} ${sym}</strong> @ $${fmtPx(lp)} (${pnlStr})<br>` + document.getElementById("trade_log").innerHTML;
+          }
+        }
+        if (triggered) saveState();
+      } catch (e) {}
+    }
+
     function refreshAuditUI() {
       document.getElementById("wallet_disp").textContent = "Practice Wallet: $" + state.wallet.toFixed(2);
       document.getElementById("aud_usdt").textContent = "$" + state.wallet.toFixed(2);
@@ -785,7 +841,7 @@
       document.getElementById("aud_wr").textContent = (sells.length ? (wins / sells.length * 100) : 0).toFixed(1) + "%";
       document.getElementById("aud_pnl").textContent = (netPnl >= 0 ? "+$" : "-$") + Math.abs(netPnl).toFixed(2);
       const hKeys = Object.keys(state.holdings);
-      document.getElementById("holdings_tbody").innerHTML = hKeys.length ? hKeys.map(k => `<tr><td><strong>${k}</strong></td><td>${state.holdings[k].qty.toFixed(5)}</td><td>$${fmtPx(state.holdings[k].cost / state.holdings[k].qty)}</td><td>$${state.holdings[k].cost.toFixed(2)}</td></tr>`).join("") : `<tr><td colspan="4" style="color:var(--muted);">No active holdings yet.</td></tr>`;
+      document.getElementById("holdings_tbody").innerHTML = hKeys.length ? hKeys.map(k => `<tr><td><strong>${k}</strong></td><td>${state.holdings[k].qty.toFixed(5)}</td><td>$${fmtPx(state.holdings[k].cost / state.holdings[k].qty)}</td><td>$${state.holdings[k].cost.toFixed(2)} (TP: ${state.holdings[k].tp ? '$' + fmtPx(state.holdings[k].tp) : '—'} | SL: ${state.holdings[k].sl ? '$' + fmtPx(state.holdings[k].sl) : '—'})</td></tr>`).join("") : `<tr><td colspan="4" style="color:var(--muted);">No active holdings yet.</td></tr>`;
       document.getElementById("orders_tbody").innerHTML = state.orders.length ? state.orders.map(o => `<tr><td>${o.time}</td><td style="color:${o.side === 'BUY' ? 'var(--green)' : 'var(--red)'};font-weight:700;">${o.side}</td><td><strong>${o.sym}</strong></td><td>$${o.px}</td><td>$${o.amt}</td><td>${o.pnl}</td></tr>`).join("") : `<tr><td colspan="6" style="color:var(--muted);">No practice orders recorded yet.</td></tr>`;
     }
     function resetPracticeAccount() { state.wallet = state.cap; state.holdings = {}; state.orders = []; saveState(); }
