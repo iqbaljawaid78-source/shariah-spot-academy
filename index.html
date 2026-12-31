@@ -4,30 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shariah Spot Trading Academy</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root { --bg: #0b0e11; --panel: #161a1e; --border: #2b3139; --text: #eaecef; --muted: #848e9c; --gold: #f0b90b; --green: #0ecb81; --red: #f6465d; --cyan: #06b6d4; --purple: #a855f7; }
     [data-theme="light"] { --bg: #f8fafc; --panel: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569; --gold: #d97706; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); transition: 0.2s; }
-    .topbar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .brand { font-size: 1.2rem; font-weight: 800; color: var(--gold); }
-    .nav-tabs { display: flex; gap: 8px; padding: 10px 16px 0; border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap; }
-    .tab-btn { background: transparent; border: none; border-bottom: 3px solid transparent; color: var(--muted); padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    body { background: var(--bg); color: var(--text); }
+    .topbar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .brand { font-size: 1.15rem; font-weight: 800; color: var(--gold); }
+    .nav-tabs { display: flex; gap: 6px; padding: 8px 16px 0; border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap; }
+    .tab-btn { background: transparent; border: none; border-bottom: 3px solid transparent; color: var(--muted); padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
     .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
     .tab-pane { display: none; padding: 14px 16px 28px; }
     .tab-pane.active { display: block; }
-    .neon-btc { background: #070a0e; border: 1.5px solid var(--green); box-shadow: 0 0 12px rgba(14,203,129,0.45); color: var(--green); padding: 10px 18px; margin: 12px 16px 0; border-radius: 10px; font-family: monospace; display: flex; justify-content: space-between; font-size: 0.92rem; }
-    .disc { background: var(--panel); border-left: 3px solid var(--gold); margin: 10px 16px 0; padding: 8px 14px; font-size: 0.78rem; color: var(--muted); border-radius: 6px; }
+    .neon-btc { background: #070a0e; border: 1.5px solid var(--green); box-shadow: 0 0 12px rgba(14,203,129,0.45); color: var(--green); padding: 10px 16px; margin: 10px 16px 0; border-radius: 10px; font-family: monospace; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 0.9rem; }
+    .disc { background: var(--panel); border-left: 3px solid var(--gold); margin: 10px 16px 0; padding: 8px 14px; font-size: 0.76rem; color: var(--muted); border-radius: 6px; }
     .grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 14px; margin-bottom: 18px; }
     @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-    select, input { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; font-size: 0.9rem; }
-    .btn { padding: 8px 14px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .chart-wrap.fs-active { position: fixed; inset: 0; z-index: 9999; border-radius: 0; margin: 0; overflow-y: auto; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    select, input { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 7px 10px; border-radius: 8px; font-size: 0.88rem; }
+    .btn { padding: 7px 13px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
     .btn-gold { background: var(--gold); color: #000; }
     .btn-green { background: var(--green); color: #fff; width: 100%; padding: 11px; margin-top: 8px; }
     .btn-red { background: var(--red); color: #fff; width: 100%; padding: 11px; margin-top: 8px; }
-    .lesson-box { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: rgba(14,203,129,0.1); border-left: 3px solid var(--green); font-size: 0.85rem; }
+    .lesson-box { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: rgba(14,203,129,0.1); border-left: 3px solid var(--green); font-size: 0.84rem; }
     .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
     .f-pill { padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .f-pill.active { border-color: var(--gold); color: var(--gold); }
@@ -43,24 +45,24 @@
     .sig-lvls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 0.78rem; margin-bottom: 8px; }
     .sig-lvl { background: var(--bg); padding: 6px; border-radius: 6px; text-align: center; }
     @keyframes digitalPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
-    .advice-pill { display: inline-block; padding: 4px 10px; border-radius: 6px; font-family: monospace; font-size: 0.76rem; font-weight: 800; animation: digitalPulse 1.8s infinite ease-in-out; margin-bottom: 6px; }
+    .advice-pill { display: inline-block; padding: 4px 10px; border-radius: 6px; font-family: monospace; font-size: 0.75rem; font-weight: 800; animation: digitalPulse 1.8s infinite ease-in-out; margin-bottom: 6px; }
     .adv-1 { background: rgba(6,182,212,0.16); color: #22d3ee; border: 1px solid #06b6d4; }
     .adv-2 { background: rgba(14,203,129,0.16); color: #34d399; border: 1px solid #0ecb81; }
-    .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 14px; }
+    .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 14px; }
     .p-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
     .p-card.featured { border: 2px solid #2563eb; box-shadow: 0 8px 24px rgba(37,99,235,0.25); }
     .p-ribbon { background: #2563eb; color: #fff; text-align: center; font-size: 0.76rem; font-weight: 700; padding: 6px; }
-    .p-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
-    .p-price { font-size: 2rem; font-weight: 800; margin: 10px 0; }
+    .p-body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
+    .p-price { font-size: 1.9rem; font-weight: 800; margin: 8px 0; }
     .p-price span { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
-    .p-cta { width: 100%; padding: 11px; border-radius: 24px; border: 1px solid var(--border); background: transparent; color: var(--text); font-weight: 700; cursor: pointer; margin: 10px 0 16px; }
+    .p-cta { width: 100%; padding: 10px; border-radius: 24px; border: 1px solid var(--border); background: transparent; color: var(--text); font-weight: 700; cursor: pointer; margin: 8px 0 14px; }
     .p-card.featured .p-cta { background: #2563eb; color: #fff; border: none; }
-    .p-list { list-style: none; font-size: 0.84rem; color: var(--text); display: flex; flex-direction: column; gap: 10px; }
+    .p-list { list-style: none; font-size: 0.83rem; display: flex; flex-direction: column; gap: 9px; }
     .p-list li::before { content: "✓ "; color: var(--green); font-weight: 800; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
     .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
     .kpi-lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
-    .kpi-val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
+    .kpi-val { font-size: 1.3rem; font-weight: 800; margin-top: 4px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 10px; }
     th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
     .curr-item { border-left: 3px solid var(--gold); padding: 12px 16px; background: var(--bg); border-radius: 8px; margin-bottom: 12px; }
@@ -93,7 +95,7 @@
 
   <div id="tab_desk" class="tab-pane active">
     <div class="grid">
-      <div class="card" style="margin-bottom:0;">
+      <div class="card chart-wrap" id="chart_card" style="margin-bottom:0;">
         <div class="controls">
           <select id="sym_sel" onchange="loadChart()">
             <option value="BTC">BTC / USDT</option>
@@ -110,10 +112,16 @@
             <option value="1h" selected>1h</option>
             <option value="4h">4h</option>
           </select>
-          <span id="live_price" style="font-size:1.15rem; font-weight:800; color:var(--green); margin-left:auto;">$0.00</span>
-          <span id="rsi_badge" style="font-size:0.85rem; color:#a855f7; font-weight:700;">RSI(14): —</span>
+          <button class="f-pill" onclick="toggleLandscapeChart()">⛶ Landscape / Fullscreen</button>
+          <span id="live_price" style="font-size:1.12rem; font-weight:800; color:var(--green); margin-left:auto;">$0.00</span>
         </div>
-        <div id="tv_chart" style="width:100%; height:410px;"></div>
+        <div style="font-size:0.76rem; margin-bottom:6px; display:flex; gap:14px; flex-wrap:wrap;">
+          <span style="color:#f0b90b; font-weight:700;">— EMA(20): <b id="ema20_lbl">—</b></span>
+          <span style="color:#a855f7; font-weight:700;">— EMA(50): <b id="ema50_lbl">—</b></span>
+          <span style="color:#22d3ee; font-weight:700;">RSI(14): <b id="rsi_badge">—</b></span>
+        </div>
+        <div id="tv_chart" style="width:100%; height:330px;"></div>
+        <div id="rsi_chart" style="width:100%; height:95px; margin-top:4px; border-top:1px solid var(--border);"></div>
         <div class="lesson-box" id="candle_lesson">
           🎓 <strong>Live Candle Lesson:</strong> Loading live market structure...
         </div>
@@ -155,7 +163,7 @@
     </div>
     <div class="filter-bar">
       <button class="f-pill active" onclick="filterCases('ALL', this)">All Priority Setups</button>
-      <button class="f-pill" style="border-color:#f0b90b;color:#f0b90b;" onclick="filterCases('OPTIMAL', this)">🥇 1. Optimal</button>
+      <button class="f-pill" style="border-color:#f0b90b;color:#f0b90b;" onclick="filterCases('OPTIMAL', this)">🥇 1. Optimal (5/5–3/5)</button>
       <button class="f-pill" style="border-color:#a855f7;color:#c084fc;" onclick="filterCases('BTC-INDEPENDENT', this)">🟣 2. BTC-Independent</button>
       <button class="f-pill" style="border-color:#06b6d4;color:#22d3ee;" onclick="filterCases('MOMENTUM', this)">⚡ 3. Momentum</button>
       <button class="f-pill" style="border-color:#0ecb81;color:#34d399;" onclick="filterCases('TOP MOVERS', this)">🔥 4. Top Movers</button>
@@ -200,8 +208,8 @@
         <p style="font-size:0.88rem;line-height:1.55;">In Spot trading, you acquire direct ownership of the underlying digital asset with zero debt, zero interest (Riba), and zero leveraged derivatives. This academy strictly teaches 100% Spot execution.</p>
       </div>
       <div class="curr-item">
-        <h4 style="color:var(--gold);margin-bottom:6px;">📗 Module 2: Reading Live Candlesticks, Golden EMA(20) & RSI(14)</h4>
-        <p style="font-size:0.88rem;line-height:1.55;">Green candles closing above the golden EMA(20) line confirm short-term buyer control. RSI(14) between 45 and 68 indicates healthy momentum without overbought exhaustion.</p>
+        <h4 style="color:var(--gold);margin-bottom:6px;">📗 Module 2: Reading Live Candlesticks, EMA(20), EMA(50) & RSI(14)</h4>
+        <p style="font-size:0.88rem;line-height:1.55;">When golden EMA(20) crosses above purple EMA(50) and green candles hold above both lines with healthy RSI(14) between 45 and 68, buyer control is confirmed.</p>
       </div>
       <div class="curr-item">
         <h4 style="color:var(--gold);margin-bottom:6px;">📙 Module 3: 1.0% vs. 2.0% Profit Selection & Break-Even Rule</h4>
@@ -279,7 +287,7 @@
   <script>
     const SHEET_ID = "1yeIHaBcvxgxMxYIE4bvq3dIhLFgCEGgxZjR1eH-jmpI";
     let state = JSON.parse(localStorage.getItem("acad_sim_state") || "null") || { cap: 300.0, wallet: 300.0, holdings: {}, orders: [] };
-    let chart, candleSeries, emaSeries, volSeries, ws, candlesData = [], priceLines = [], allCases = [], activeFilter = "ALL";
+    let chart, rsiChart, candleSeries, ema20Series, ema50Series, volSeries, rsiSeries, ws, candlesData = [], priceLines = [], allCases = [], activeFilter = "ALL";
 
     function saveState() { localStorage.setItem("acad_sim_state", JSON.stringify(state)); refreshAuditUI(); }
     function openTab(tabId, btnEl) {
@@ -288,18 +296,32 @@
       document.getElementById(tabId).classList.add("active");
       btnEl.classList.add("active");
       if (tabId === "tab_audit") refreshAuditUI();
+      if (tabId === "tab_desk") resizeCharts();
     }
+
+    function resizeCharts() {
+      const el = document.getElementById("tv_chart"), rEl = document.getElementById("rsi_chart");
+      if (chart && el) chart.applyOptions({ width: el.clientWidth, height: document.getElementById("chart_card").classList.contains("fs-active") ? Math.max(300, window.innerHeight - 230) : 330 });
+      if (rsiChart && rEl) rsiChart.applyOptions({ width: rEl.clientWidth, height: 95 });
+    }
+
+    function toggleLandscapeChart() {
+      document.getElementById("chart_card").classList.toggle("fs-active");
+      setTimeout(resizeCharts, 80);
+    }
+    window.addEventListener("resize", resizeCharts);
+    window.addEventListener("orientationchange", () => setTimeout(resizeCharts, 150));
 
     function toggleTheme() {
       const html = document.documentElement;
       const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
       html.setAttribute("data-theme", next);
-      if (chart) {
-        chart.applyOptions({
-          layout: { background: { color: next === "dark" ? "#161a1e" : "#ffffff" }, textColor: next === "dark" ? "#848e9c" : "#0f172a" },
-          grid: { vertLines: { color: next === "dark" ? "#1e2329" : "#e2e8f0" }, horzLines: { color: next === "dark" ? "#1e2329" : "#e2e8f0" } }
-        });
-      }
+      const opts = {
+        layout: { background: { color: next === "dark" ? "#161a1e" : "#ffffff" }, textColor: next === "dark" ? "#848e9c" : "#0f172a" },
+        grid: { vertLines: { color: next === "dark" ? "#1e2329" : "#e2e8f0" }, horzLines: { color: next === "dark" ? "#1e2329" : "#e2e8f0" } }
+      };
+      if (chart) chart.applyOptions(opts);
+      if (rsiChart) rsiChart.applyOptions(opts);
     }
 
     function calcEMA(data, period) {
@@ -312,31 +334,46 @@
       return out;
     }
 
-    function calcRSI(closes, p = 14) {
-      if (closes.length <= p) return 50;
-      let gains = 0, losses = 0;
-      for (let i = closes.length - p; i < closes.length; i++) {
-        let d = closes[i] - closes[i - 1];
-        if (d >= 0) gains += d; else losses -= d;
+    function calcRSISeries(data, p = 14) {
+      let out = [], gains = 0, losses = 0;
+      for (let i = 1; i < data.length; i++) {
+        let d = data[i].close - data[i - 1].close;
+        if (i <= p) {
+          if (d >= 0) gains += d; else losses -= d;
+          if (i === p) {
+            let avgG = gains / p, avgL = losses / p;
+            out.push({ time: data[i].time, value: avgL === 0 ? 100 : 100 - (100 / (1 + avgG / avgL)) });
+          }
+        } else {
+          gains = (gains * (p - 1) + (d > 0 ? d : 0)) / p;
+          losses = (losses * (p - 1) + (d < 0 ? -d : 0)) / p;
+          out.push({ time: data[i].time, value: losses === 0 ? 100 : 100 - (100 / (1 + gains / losses)) });
+        }
       }
-      return losses === 0 ? 100 : 100 - (100 / (1 + (gains / p) / (losses / p)));
+      return out;
     }
 
     function initChart() {
-      const el = document.getElementById("tv_chart");
-      chart = LightweightCharts.createChart(el, {
+      const el = document.getElementById("tv_chart"), rEl = document.getElementById("rsi_chart");
+      const baseOpts = {
         layout: { background: { color: "#161a1e" }, textColor: "#848e9c" },
         grid: { vertLines: { color: "#1e2329" }, horzLines: { color: "#1e2329" } },
         crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-        timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#2b3139" },
         rightPriceScale: { borderColor: "#2b3139" }
-      });
+      };
+      chart = LightweightCharts.createChart(el, { ...baseOpts, width: el.clientWidth, height: 330, timeScale: { timeVisible: true, secondsVisible: false, borderColor: "#2b3139" } });
       candleSeries = chart.addCandlestickSeries({ upColor: "#0ecb81", downColor: "#f6465d", borderVisible: false, wickUpColor: "#0ecb81", wickDownColor: "#f6465d" });
-      emaSeries = chart.addLineSeries({ color: "#f0b90b", lineWidth: 2, title: "EMA 20" });
+      ema20Series = chart.addLineSeries({ color: "#f0b90b", lineWidth: 2, title: "EMA 20" });
+      ema50Series = chart.addLineSeries({ color: "#a855f7", lineWidth: 2, title: "EMA 50" });
       volSeries = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "" });
       volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-    }
 
+      rsiChart = LightweightCharts.createChart(rEl, { ...baseOpts, width: rEl.clientWidth, height: 95, timeScale: { visible: false } });
+      rsiSeries = rsiChart.addLineSeries({ color: "#22d3ee", lineWidth: 2, title: "RSI(14)" });
+      rsiSeries.createPriceLine({ price: 70, color: "#f6465d", lineWidth: 1, lineStyle: 2, title: "70" });
+      rsiSeries.createPriceLine({ price: 30, color: "#0ecb81", lineWidth: 1, lineStyle: 2, title: "30" });
+      chart.timeScale().subscribeVisibleLogicalRangeChange(r => { if (r) rsiChart.timeScale().setVisibleLogicalRange(r); });
+    }
     function drawChartLevels(entry, sl, tp) {
       if (!candleSeries) return;
       priceLines.forEach(l => candleSeries.removePriceLine(l));
@@ -358,13 +395,17 @@
       const sym = document.getElementById("sym_sel").value;
       const tf = document.getElementById("tf_sel").value;
       const apiBase = "https://api.binance" + ".com/api/v3/klines";
-      const res = await fetch(`${apiBase}?symbol=${sym}USDT&interval=${tf}&limit=120`);
+      const res = await fetch(`${apiBase}?symbol=${sym}USDT&interval=${tf}&limit=140`);
       const raw = await res.json();
       candlesData = raw.map(k => ({ time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5] }));
+      const e20 = calcEMA(candlesData, 20), e50 = calcEMA(candlesData, 50), rsiArr = calcRSISeries(candlesData, 14);
       candleSeries.setData(candlesData);
-      emaSeries.setData(calcEMA(candlesData, 20));
+      ema20Series.setData(e20);
+      ema50Series.setData(e50);
+      rsiSeries.setData(rsiArr);
       volSeries.setData(candlesData.map(c => ({ time: c.time, value: c.volume, color: c.close >= c.open ? "rgba(14,203,129,0.4)" : "rgba(246,70,93,0.4)" })));
-      updateReadout(candlesData[candlesData.length - 1], !presetLevels);
+      updateReadout(candlesData[candlesData.length - 1], e20, e50, rsiArr, !presetLevels);
+
       if (presetLevels) {
         document.getElementById("lim_px").value = presetLevels.entry;
         document.getElementById("tp_px").value = presetLevels.t1;
@@ -385,29 +426,32 @@
         volSeries.update({ time: bar.time, value: bar.volume, color: bar.close >= bar.open ? "rgba(14,203,129,0.4)" : "rgba(246,70,93,0.4)" });
         if (candlesData[candlesData.length - 1].time === bar.time) candlesData[candlesData.length - 1] = bar;
         else candlesData.push(bar);
-        emaSeries.setData(calcEMA(candlesData, 20));
-        updateReadout(bar, false);
+        const ne20 = calcEMA(candlesData, 20), ne50 = calcEMA(candlesData, 50), nrsi = calcRSISeries(candlesData, 14);
+        ema20Series.setData(ne20); ema50Series.setData(ne50); rsiSeries.setData(nrsi);
+        updateReadout(bar, ne20, ne50, nrsi, false);
       };
     }
 
-    function updateReadout(bar, setInputs) {
+    function updateReadout(bar, e20, e50, rsiArr, setInputs) {
       const sym = document.getElementById("sym_sel").value;
       const lp = document.getElementById("live_price");
       lp.textContent = "$" + bar.close.toFixed(4);
       lp.style.color = bar.close >= bar.open ? "var(--green)" : "var(--red)";
-      const rsi = calcRSI(candlesData.map(c => c.close), 14);
-      document.getElementById("rsi_badge").textContent = "RSI(14): " + rsi.toFixed(1);
+      const v20 = e20[e20.length - 1].value, v50 = e50[e50.length - 1].value;
+      const vRsi = rsiArr.length ? rsiArr[rsiArr.length - 1].value : 50;
+      document.getElementById("ema20_lbl").textContent = "$" + v20.toFixed(4);
+      document.getElementById("ema50_lbl").textContent = "$" + v50.toFixed(4);
+      document.getElementById("rsi_badge").textContent = vRsi.toFixed(1);
       if (setInputs) {
         document.getElementById("lim_px").value = (bar.close * 0.99).toFixed(4);
         document.getElementById("tp_px").value = (bar.close * 1.015).toFixed(4);
         document.getElementById("sl_px").value = (bar.close * 0.985).toFixed(4);
       }
-      const ready = bar.close >= bar.open && rsi >= 45 && rsi <= 68;
+      const ready = bar.close >= bar.open && v20 >= v50 && vRsi >= 45 && vRsi <= 68;
       document.getElementById("candle_lesson").innerHTML = ready
-        ? `🟢 <strong>Live Candle Lesson (${sym}): READY FOR PRACTICE</strong> — Green candle with healthy RSI (${rsi.toFixed(1)}). Aim for a disciplined <strong>1%–2% profit target</strong> ($${(bar.close * 1.015).toFixed(4)}).`
-        : `🟡 <strong>Live Candle Lesson (${sym}): WAIT FOR CONFIRMATION</strong> — Monitor candle close above golden EMA(20) and keep targets within <strong>1%–2%</strong>.`;
+        ? `🟢 <strong>Live Candle Lesson (${sym}): READY FOR PRACTICE</strong> — EMA(20) is above EMA(50) with healthy RSI (${vRsi.toFixed(1)}). Aim for a disciplined <strong>1%–2% profit target</strong>.`
+        : `🟡 <strong>Live Candle Lesson (${sym}): WAIT FOR CONFIRMATION</strong> — Monitor candle close above EMA(20)/EMA(50) and keep targets within <strong>1%–2%</strong>.`;
     }
-
     function selectSignalCard(sym, entry, sl, t1) {
       const sel = document.getElementById("sym_sel");
       if (![...sel.options].some(o => o.value === sym)) {
@@ -419,6 +463,7 @@
       loadChart({ entry: entry, sl: sl, t1: t1 });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
     function filterCases(cat, btnEl) {
       activeFilter = cat;
       document.querySelectorAll(".filter-bar .f-pill").forEach(b => b.classList.remove("active"));
@@ -442,11 +487,12 @@
         const advTxt = isOnePct
           ? `⚡ ADVISOR: 1.0% QUICK TARGET ($${(it.entry * 1.01).toFixed(4)})`
           : `🚀 ADVISOR: 2.0% FULL TARGET ($${(it.entry * 1.02).toFixed(4)})`;
+        const badgeLbl = it.category === "OPTIMAL" && it.tier ? `OPTIMAL · ${it.tier}` : it.category;
         return `
           <div class="sig-card ${clsMap[it.category] || 'cat-OPTIMAL'}" onclick="selectSignalCard('${it.symbol}', ${it.entry}, ${it.sl}, ${it.t1})">
             <div class="sig-top">
               <strong>#${idx + 1} · ${it.symbol}/USDT <span style="color:var(--muted);font-size:0.78rem;">(${it.exchange})</span></strong>
-              <span class="sig-badge" style="color:${colMap[it.category]};background:rgba(255,255,255,0.06);">${it.category}</span>
+              <span class="sig-badge" style="color:${colMap[it.category]};background:rgba(255,255,255,0.06);">${badgeLbl}</span>
             </div>
             <div class="advice-pill ${advCls}">${advTxt}</div>
             <div class="sig-lvls">
@@ -463,15 +509,10 @@
       if (!resp || !resp.table || !resp.table.rows) return [];
       const cols = resp.table.cols.map(c => String(c.label || "").trim().toLowerCase());
       const findCol = names => cols.findIndex(c => names.includes(c));
-      const iSym = findCol(["symbol", "coin", "pair", "asset"]);
-      const iEx = findCol(["exchange", "ex"]);
-      const iSrc = findCol(["source", "src", "type"]);
-      const iEnt = findCol(["entry", "entry_price", "price"]);
-      const iSl = findCol(["sl", "stop_loss", "stop"]);
-      const iT1 = findCol(["t1", "tp1", "target1"]);
-      const iT2 = findCol(["t2", "tp2", "target2"]);
-      const iFlg = findCol(["flags", "category", "cat", "tag"]);
-      const iBtc = findCol(["btc_tier", "btc_state", "regime"]);
+      const iSym = findCol(["symbol", "coin", "pair", "asset"]), iEx = findCol(["exchange", "ex"]), iSrc = findCol(["source", "src", "type"]);
+      const iEnt = findCol(["entry", "entry_price", "price"]), iSl = findCol(["sl", "stop_loss", "stop"]);
+      const iT1 = findCol(["t1", "tp1", "target1"]), iT2 = findCol(["t2", "tp2", "target2"]);
+      const iFlg = findCol(["flags", "category", "cat", "tag"]), iTier = findCol(["tier", "score"]), iBtc = findCol(["btc_tier", "btc_state", "regime"]);
 
       const items = [], seen = {}, rows = resp.table.rows;
       for (let i = rows.length - 1; i >= 0 && items.length < 30; i--) {
@@ -490,36 +531,36 @@
         else if (flg.includes("mom")) { cat = "MOMENTUM"; prio = 3; }
         else if (flg.includes("top")) { cat = "TOP MOVERS"; prio = 4; }
 
+        let t1 = parseFloat(val(iT1) || 0) || +(entry * 1.014).toFixed(6);
+        let t2 = parseFloat(val(iT2) || 0);
+        if (t2 <= t1 * 1.001) t2 = +(entry * 1.02).toFixed(6);
+
         items.push({
           symbol: sym, exchange: String(val(iEx) || "Binance"), category: cat, prio: prio,
-          btc_regime: String(val(iBtc) || "BULLISH").toUpperCase(),
-          entry: entry, sl: parseFloat(val(iSl) || 0), t1: parseFloat(val(iT1) || 0), t2: parseFloat(val(iT2) || 0)
+          tier: String(val(iTier) || "").trim(), btc_regime: String(val(iBtc) || "BULLISH").toUpperCase(),
+          entry: entry, sl: parseFloat(val(iSl) || 0), t1: t1, t2: t2
         });
       }
       items.sort((a, b) => a.prio - b.prio);
       return items;
     }
 
-    function loadCaseStudies(manual = false) {
+    function loadCaseStudies(fallback = false) {
       const old = document.getElementById("gviz_feed");
       if (old) old.remove();
       window.google = window.google || {}; window.google.visualization = window.google.visualization || {};
       window.google.visualization.Query = {
         setResponse: function(resp) {
-          let items = parseSheetRows(resp);
+          const items = parseSheetRows(resp);
           if (items.length > 0) {
             allCases = items;
             document.getElementById("sync_stamp").textContent = "· Updated " + new Date().toLocaleTimeString();
             renderFilteredCases();
-          } else if (!manual) {
-            loadCaseStudies(true);
-          } else {
-            allCases = [];
-            renderFilteredCases();
-          }
+          } else if (!fallback) { loadCaseStudies(true); }
+          else { allCases = []; renderFilteredCases(); }
         }
       };
-      const sheetName = manual ? "Sheet1" : "latest_feed";
+      const sheetName = fallback ? "Sheet1" : "latest_feed";
       const sc = document.createElement("script");
       sc.id = "gviz_feed";
       sc.src = "https://docs.google" + ".com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?sheet=" + sheetName + "&tqx=out:json&t=" + Date.now();
@@ -554,9 +595,7 @@
     function refreshAuditUI() {
       document.getElementById("wallet_disp").textContent = "Practice Wallet: $" + state.wallet.toFixed(2);
       document.getElementById("aud_usdt").textContent = "$" + state.wallet.toFixed(2);
-      const sells = state.orders.filter(o => o.side === "SELL");
-      const wins = sells.filter(o => o.pnlNum > 0).length;
-      const netPnl = sells.reduce((a, b) => a + b.pnlNum, 0);
+      const sells = state.orders.filter(o => o.side === "SELL"), wins = sells.filter(o => o.pnlNum > 0).length, netPnl = sells.reduce((a, b) => a + b.pnlNum, 0);
       document.getElementById("aud_closed").textContent = sells.length;
       document.getElementById("aud_wr").textContent = (sells.length ? (wins / sells.length * 100) : 0).toFixed(1) + "%";
       document.getElementById("aud_pnl").textContent = (netPnl >= 0 ? "+$" : "-$") + Math.abs(netPnl).toFixed(2);
@@ -572,16 +611,11 @@
     function setPlanCap(cap, name) { state.cap = cap; state.wallet = cap; state.holdings = {}; state.orders = []; saveState(); alert(`${name} preview active ($${cap} Practice Wallet).`); }
     function resetPracticeAccount() { state.wallet = state.cap; state.holdings = {}; state.orders = []; saveState(); }
 
-    const s = document.createElement("script");
-    s.src = "https://unpkg" + ".com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js";
-    s.onload = () => {
-      fetch("https://api.binance" + ".com/api/v3/ticker/24hr?symbol=BTCUSDT").then(r => r.json()).then(d => {
-        document.getElementById("btc_price").textContent = `BTC/USDT: $${(+d.lastPrice).toLocaleString()} (${(+d.priceChangePercent).toFixed(2)}% 24h)`;
-      });
-      refreshAuditUI(); loadChart(); loadCaseStudies();
-      setInterval(() => loadCaseStudies(false), 300000);
-    };
-    document.head.appendChild(s);
+    fetch("https://api.binance" + ".com/api/v3/ticker/24hr?symbol=BTCUSDT").then(r => r.json()).then(d => {
+      document.getElementById("btc_price").textContent = `BTC/USDT: $${(+d.lastPrice).toLocaleString()} (${(+d.priceChangePercent).toFixed(2)}% 24h)`;
+    });
+    refreshAuditUI(); loadChart(); loadCaseStudies(false);
+    setInterval(() => loadCaseStudies(false), 300000);
   </script>
 </body>
 </html>
