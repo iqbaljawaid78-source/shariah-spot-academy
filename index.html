@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shariah Spot Trading Academy</title>
   <style>
-    :root { --bg: #0b0e11; --panel: #161a1e; --border: #2b3139; --text: #eaecef; --muted: #848e9c; --gold: #f0b90b; --green: #0ecb81; --red: #f6465d; }
-    [data-theme="light"] { --bg: #f1f5f9; --panel: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569; --gold: #d97706; }
+    :root { --bg: #0b0e11; --panel: #161a1e; --border: #2b3139; --text: #eaecef; --muted: #848e9c; --gold: #f0b90b; --green: #0ecb81; --red: #f6465d; --cyan: #06b6d4; --purple: #a855f7; }
+    [data-theme="light"] { --bg: #f8fafc; --panel: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569; --gold: #d97706; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); transition: 0.2s; }
     .topbar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -28,24 +28,42 @@
     .btn-green { background: var(--green); color: #fff; width: 100%; padding: 11px; margin-top: 8px; }
     .btn-red { background: var(--red); color: #fff; width: 100%; padding: 11px; margin-top: 8px; }
     .lesson-box { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: rgba(14,203,129,0.1); border-left: 3px solid var(--green); font-size: 0.85rem; }
-    .cases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; margin-top: 10px; }
-    .sig-card { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: 0.15s; }
-    .sig-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+    .f-pill { padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .f-pill.active { border-color: var(--gold); color: var(--gold); }
+    .cases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(315px, 1fr)); gap: 12px; margin-top: 10px; }
+    .sig-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: 0.15s; }
+    .sig-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+    .cat-OPTIMAL { border-left: 4px solid #f0b90b; }
+    .cat-INDEPENDENT { border-left: 4px solid #a855f7; }
+    .cat-MOMENTUM { border-left: 4px solid #06b6d4; }
+    .cat-TOPMOVERS { border-left: 4px solid #0ecb81; }
     .sig-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .sig-badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; background: rgba(240,185,11,0.16); color: var(--gold); font-weight: 700; }
+    .sig-badge { font-size: 0.70rem; padding: 2px 8px; border-radius: 12px; font-weight: 800; }
     .sig-lvls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 0.78rem; margin-bottom: 8px; }
     .sig-lvl { background: var(--bg); padding: 6px; border-radius: 6px; text-align: center; }
+    @keyframes digitalPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    .advice-pill { display: inline-block; padding: 4px 10px; border-radius: 6px; font-family: monospace; font-size: 0.76rem; font-weight: 800; animation: digitalPulse 1.8s infinite ease-in-out; margin-bottom: 6px; }
+    .adv-1 { background: rgba(6,182,212,0.16); color: #22d3ee; border: 1px solid #06b6d4; }
+    .adv-2 { background: rgba(14,203,129,0.16); color: #34d399; border: 1px solid #0ecb81; }
+    .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 14px; }
+    .p-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .p-card.featured { border: 2px solid #2563eb; box-shadow: 0 8px 24px rgba(37,99,235,0.25); }
+    .p-ribbon { background: #2563eb; color: #fff; text-align: center; font-size: 0.76rem; font-weight: 700; padding: 6px; }
+    .p-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+    .p-price { font-size: 2rem; font-weight: 800; margin: 10px 0; }
+    .p-price span { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+    .p-cta { width: 100%; padding: 11px; border-radius: 24px; border: 1px solid var(--border); background: transparent; color: var(--text); font-weight: 700; cursor: pointer; margin: 10px 0 16px; }
+    .p-card.featured .p-cta { background: #2563eb; color: #fff; border: none; }
+    .p-list { list-style: none; font-size: 0.84rem; color: var(--text); display: flex; flex-direction: column; gap: 10px; }
+    .p-list li::before { content: "✓ "; color: var(--green); font-weight: 800; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-    @media (max-width: 768px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
     .kpi-lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
     .kpi-val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 10px; }
     th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
     .curr-item { border-left: 3px solid var(--gold); padding: 12px 16px; background: var(--bg); border-radius: 8px; margin-bottom: 12px; }
-    .curr-item h4 { color: var(--gold); margin-bottom: 6px; }
-    .curr-item p { font-size: 0.88rem; line-height: 1.55; color: var(--text); }
   </style>
 </head>
 <body>
@@ -70,7 +88,7 @@
     <button class="tab-btn active" onclick="openTab('tab_desk', this)">📡 Live Desk & Signals</button>
     <button class="tab-btn" onclick="openTab('tab_audit', this)">📊 My Tracker & Audit</button>
     <button class="tab-btn" onclick="openTab('tab_curr', this)">🎓 Academy Curriculum</button>
-    <button class="tab-btn" onclick="openTab('tab_plans', this)">💎 Plans & Settings</button>
+    <button class="tab-btn" onclick="openTab('tab_plans', this)">💎 Plans & Upgrade</button>
   </div>
 
   <div id="tab_desk" class="tab-pane active">
@@ -106,8 +124,13 @@
         <label style="font-size:0.8rem; color:var(--muted);">Practice Amount (USDT)</label>
         <input type="number" id="ord_amt" value="50" min="5" style="width:100%; margin:4px 0 10px;" />
 
-        <label style="font-size:0.8rem; color:var(--muted);">Custom Limit Price ($)</label>
-        <input type="number" id="lim_px" step="0.0001" style="width:100%; margin:4px 0 10px;" />
+        <label style="font-size:0.8rem; color:var(--muted);">Custom Entry / Limit Price ($)</label>
+        <input type="number" id="lim_px" step="0.0001" style="width:100%; margin:4px 0 8px;" />
+
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <button class="f-pill" onclick="quickTarget(0.01)">⚡ Set +1% TP</button>
+          <button class="f-pill" onclick="quickTarget(0.02)">🚀 Set +2% TP</button>
+        </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div>
@@ -126,15 +149,21 @@
       </div>
     </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-      <h3>📡 Live Educational Case Studies (Click any card to load chart & levels)</h3>
-      <button class="btn btn-gold" onclick="loadCaseStudies()">🔄 Refresh Signals</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:8px;">
+      <h3>📡 Priority Educational Case Studies <span id="sync_stamp" style="font-size:0.78rem; color:var(--muted); font-weight:400;"></span></h3>
+      <button class="btn btn-gold" onclick="loadCaseStudies(true)">🔄 Force Sync Latest Feed</button>
+    </div>
+    <div class="filter-bar">
+      <button class="f-pill active" onclick="filterCases('ALL', this)">All Priority Setups</button>
+      <button class="f-pill" style="border-color:#f0b90b;color:#f0b90b;" onclick="filterCases('OPTIMAL', this)">🥇 1. Optimal</button>
+      <button class="f-pill" style="border-color:#a855f7;color:#c084fc;" onclick="filterCases('BTC-INDEPENDENT', this)">🟣 2. BTC-Independent</button>
+      <button class="f-pill" style="border-color:#06b6d4;color:#22d3ee;" onclick="filterCases('MOMENTUM', this)">⚡ 3. Momentum</button>
+      <button class="f-pill" style="border-color:#0ecb81;color:#34d399;" onclick="filterCases('TOP MOVERS', this)">🔥 4. Top Movers</button>
     </div>
     <div class="cases-grid" id="cases_grid">
-      <div style="color:var(--muted); font-size:0.88rem;">Loading live educational case studies from Academy Feed...</div>
+      <div style="color:var(--muted); font-size:0.88rem;">Loading priority educational case studies...</div>
     </div>
   </div>
-
   <div id="tab_audit" class="tab-pane">
     <div class="kpi-grid">
       <div class="kpi"><div class="kpi-lbl">Available Practice USDT</div><div class="kpi-val" id="aud_usdt" style="color:var(--gold);">$300.00</div></div>
@@ -167,59 +196,92 @@
     <div class="card">
       <h3 style="margin-bottom:14px;">🎓 Shariah Spot Academy — Complete Learning Curriculum</h3>
       <div class="curr-item">
-        <h4>📘 Module 1: 100% Shariah-Compliant Spot vs. Leveraged Futures</h4>
-        <p>In Spot trading, you acquire direct ownership of the underlying digital asset with zero debt, zero interest (Riba), and zero leveraged derivatives. This academy strictly teaches 100% Spot execution where you only trade with capital you actually own.</p>
+        <h4 style="color:var(--gold);margin-bottom:6px;">📘 Module 1: 100% Shariah-Compliant Spot vs. Leveraged Futures</h4>
+        <p style="font-size:0.88rem;line-height:1.55;">In Spot trading, you acquire direct ownership of the underlying digital asset with zero debt, zero interest (Riba), and zero leveraged derivatives. This academy strictly teaches 100% Spot execution.</p>
       </div>
       <div class="curr-item">
-        <h4>📗 Module 2: Reading Live Candlesticks, Golden EMA(20) & RSI(14)</h4>
-        <p>Green candles closing above the golden EMA(20) line confirm short-term buyer control. Meanwhile, RSI(14) between 45 and 68 indicates healthy momentum without overbought exhaustion. When RSI exceeds 70 or candles turn red below EMA(20), disciplined learners wait patiently rather than chasing spikes.</p>
+        <h4 style="color:var(--gold);margin-bottom:6px;">📗 Module 2: Reading Live Candlesticks, Golden EMA(20) & RSI(14)</h4>
+        <p style="font-size:0.88rem;line-height:1.55;">Green candles closing above the golden EMA(20) line confirm short-term buyer control. RSI(14) between 45 and 68 indicates healthy momentum without overbought exhaustion.</p>
       </div>
       <div class="curr-item">
-        <h4>📙 Module 3: The 1%–2% Disciplined Profit & Break-Even Rule</h4>
-        <p>Professional spot learners never gamble on unrealistic overnight pumps. Securing a consistent <strong>1% to 2% net profit</strong> via Limit Sell orders—and moving your Stop-Loss to your entry price (<strong>Break-Even</strong>) once price approaches Target 1—protects your capital and compounds growth safely.</p>
-      </div>
-      <div class="curr-item">
-        <h4>📕 Module 4: Position Sizing & Capital Preservation</h4>
-        <p>Never deploy 100% of your wallet into a single coin. Practice dividing your virtual capital into 4 to 6 disciplined allocations (e.g., $50 per setup on a $300 wallet) so one normal market pullback never harms your overall portfolio.</p>
+        <h4 style="color:var(--gold);margin-bottom:6px;">📙 Module 3: 1.0% vs. 2.0% Profit Selection & Break-Even Rule</h4>
+        <p style="font-size:0.88rem;line-height:1.55;">When BTC is cautious or choppy, lock in a quick <strong>1.0% net profit</strong>. When BTC is bullish and volume expands, aim for the <strong>2.0% target</strong> while moving your Stop-Loss to Break-Even near Target 1.</p>
       </div>
     </div>
   </div>
 
   <div id="tab_plans" class="tab-pane">
-    <div class="card">
-      <h3 style="margin-bottom:6px;">💎 Educational Academy Subscription Tiers</h3>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">Select a learning tier to preview its virtual wallet capacity and daily educational case study privileges:</p>
-      <table>
-        <thead><tr><th>Plan Tier</th><th>Tuition</th><th>Practice Wallet</th><th>Daily Case Studies</th><th>Exchanges & Tools</th></tr></thead>
-        <tbody>
-          <tr><td><strong>🆓 Free Trial (7 Days)</strong></td><td>Free</td><td>$300 USDT</td><td>3 / Day (Optimal, Top, Momentum)</td><td>Binance Spot · Market Orders</td></tr>
-          <tr><td><strong>📅 Monthly Starter</strong></td><td>$20 / Month</td><td>$500 USDT</td><td>15 / Day (5 per Category)</td><td>Binance, KuCoin, MEXC · Limit & SL</td></tr>
-          <tr><td><strong>🚀 Monthly Pro</strong></td><td>$50 / Month</td><td>$1,000 USDT</td><td>Unlimited + BTC-Independent RS</td><td>All 3 Exchanges · Full Audit & Reset</td></tr>
-          <tr><td><strong>🏆 Yearly VIP</strong></td><td>$500 / Year</td><td>$5,000 USDT</td><td>Unlimited + Priority Case Studies</td><td>All 3 Exchanges · Full Year Mentorship</td></tr>
-        </tbody>
-      </table>
-      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-        <span style="font-size:0.85rem; color:var(--muted);">Preview Practice Wallet Tier:</span>
-        <button class="btn btn-gold" onclick="setPlanCap(300)">Free ($300)</button>
-        <button class="btn btn-gold" onclick="setPlanCap(500)">Starter ($500)</button>
-        <button class="btn btn-gold" onclick="setPlanCap(1000)">Pro ($1,000)</button>
-        <button class="btn btn-gold" onclick="setPlanCap(5000)">VIP ($5,000)</button>
+    <h2 style="margin-bottom:4px;">💎 Choose Your Shariah Spot Learning Plan</h2>
+    <p style="color:var(--muted); font-size:0.88rem;">Zero leverage. 100% educational spot practice environments with live market feeds.</p>
+    <div class="plans-grid">
+      <div class="p-card">
+        <div class="p-body">
+          <h3>🆓 Free Trial</h3>
+          <p style="color:var(--muted);font-size:0.82rem;">Explore halal spot basics</p>
+          <div class="p-price">$0 <span>/ 7 days</span></div>
+          <button class="p-cta" onclick="setPlanCap(300, 'Free Trial')">Activate $300 Practice</button>
+          <ul class="p-list">
+            <li>$300 Virtual Practice Wallet</li>
+            <li>3 Daily Priority Case Studies</li>
+            <li>Binance Live Spot Chart</li>
+            <li>Market Execution & Lessons</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-card">
+        <div class="p-body">
+          <h3>📅 Monthly Starter</h3>
+          <p style="color:var(--muted);font-size:0.82rem;">For disciplined daily learners</p>
+          <div class="p-price">$20 <span>/ month</span></div>
+          <button class="p-cta" onclick="setPlanCap(500, 'Monthly Starter')">Preview $500 Practice</button>
+          <ul class="p-list">
+            <li>$500 Virtual Practice Wallet</li>
+            <li>15 Daily Case Studies (All Categories)</li>
+            <li>Binance, KuCoin & MEXC Feeds</li>
+            <li>Limit & Stop-Loss Practice</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-card featured">
+        <div class="p-ribbon">Most Popular · Full Strategy Access</div>
+        <div class="p-body">
+          <h3>🚀 Monthly Pro</h3>
+          <p style="color:var(--muted);font-size:0.82rem;">For serious spot mastery</p>
+          <div class="p-price">$50 <span>/ month</span></div>
+          <button class="p-cta" onclick="setPlanCap(1000, 'Monthly Pro')">Preview $1,000 Practice</button>
+          <ul class="p-list">
+            <li>$1,000 Virtual Practice Wallet</li>
+            <li>Unlimited Priority Case Studies</li>
+            <li>BTC-Independent RS Setups Included</li>
+            <li>Full Performance Audit & Wallet Reset</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-card">
+        <div class="p-body">
+          <h3>🏆 Yearly VIP</h3>
+          <p style="color:var(--muted);font-size:0.82rem;">Complete annual mentorship</p>
+          <div class="p-price">$500 <span>/ year</span></div>
+          <button class="p-cta" onclick="setPlanCap(5000, 'Yearly VIP')">Preview $5,000 Practice</button>
+          <ul class="p-list">
+            <li>$5,000 Virtual Practice Wallet</li>
+            <li>Unlimited Real-Time Feed Access</li>
+            <li>All 3 Exchanges + Priority Alerts</li>
+            <li>Save $100/year vs Monthly Pro</li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
-
   <script>
     const SHEET_ID = "1yeIHaBcvxgxMxYIE4bvq3dIhLFgCEGgxZjR1eH-jmpI";
-    let state = JSON.parse(localStorage.getItem("acad_sim_state") || "null") || {
-      cap: 300.0, wallet: 300.0, holdings: {}, orders: []
-    };
-    let chart, candleSeries, emaSeries, volSeries, ws, candlesData = [];
+    let state = JSON.parse(localStorage.getItem("acad_sim_state") || "null") || { cap: 300.0, wallet: 300.0, holdings: {}, orders: [] };
+    let chart, candleSeries, emaSeries, volSeries, ws, candlesData = [], priceLines = [], allCases = [], activeFilter = "ALL";
 
-    function saveState() {
-      localStorage.setItem("acad_sim_state", JSON.stringify(state));
-      refreshAuditUI();
-    }
-
+    function saveState() { localStorage.setItem("acad_sim_state", JSON.stringify(state)); refreshAuditUI(); }
     function openTab(tabId, btnEl) {
       document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -275,6 +337,20 @@
       volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     }
 
+    function drawChartLevels(entry, sl, tp) {
+      if (!candleSeries) return;
+      priceLines.forEach(l => candleSeries.removePriceLine(l));
+      priceLines = [];
+      if (entry > 0) priceLines.push(candleSeries.createPriceLine({ price: +entry, color: "#f0b90b", lineWidth: 1, lineStyle: 2, title: "ENTRY" }));
+      if (tp > 0) priceLines.push(candleSeries.createPriceLine({ price: +tp, color: "#0ecb81", lineWidth: 1, lineStyle: 2, title: "TARGET" }));
+      if (sl > 0) priceLines.push(candleSeries.createPriceLine({ price: +sl, color: "#f6465d", lineWidth: 1, lineStyle: 2, title: "STOP" }));
+    }
+
+    function quickTarget(pct) {
+      const ref = parseFloat(document.getElementById("lim_px").value || 0);
+      if (ref > 0) document.getElementById("tp_px").value = (ref * (1 + pct)).toFixed(4);
+    }
+
     async function loadChart(presetLevels = null) {
       if (!window.LightweightCharts) return;
       if (!chart) initChart();
@@ -293,6 +369,10 @@
         document.getElementById("lim_px").value = presetLevels.entry;
         document.getElementById("tp_px").value = presetLevels.t1;
         document.getElementById("sl_px").value = presetLevels.sl;
+        drawChartLevels(presetLevels.entry, presetLevels.sl, presetLevels.t1);
+      } else {
+        const lastC = candlesData[candlesData.length - 1].close;
+        drawChartLevels(lastC * 0.99, lastC * 0.985, lastC * 1.015);
       }
 
       const wsBase = "wss://stream.binance" + ".com:9443/ws/";
@@ -339,68 +419,95 @@
       loadChart({ entry: entry, sl: sl, t1: t1 });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    function loadCaseStudies() {
+    function filterCases(cat, btnEl) {
+      activeFilter = cat;
+      document.querySelectorAll(".filter-bar .f-pill").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderFilteredCases();
+    }
+
+    function renderFilteredCases() {
       const grid = document.getElementById("cases_grid");
+      const list = activeFilter === "ALL" ? allCases : allCases.filter(x => x.category === activeFilter);
+      if (!list.length) {
+        grid.innerHTML = `<div style="color:var(--muted);">No setups in ${activeFilter} right now — check All Priority Setups or click Force Sync.</div>`;
+        return;
+      }
+      const clsMap = { "OPTIMAL": "cat-OPTIMAL", "BTC-INDEPENDENT": "cat-INDEPENDENT", "MOMENTUM": "cat-MOMENTUM", "TOP MOVERS": "cat-TOPMOVERS" };
+      const colMap = { "OPTIMAL": "#f0b90b", "BTC-INDEPENDENT": "#c084fc", "MOMENTUM": "#22d3ee", "TOP MOVERS": "#34d399" };
+
+      grid.innerHTML = list.map((it, idx) => {
+        const isOnePct = it.btc_regime !== "BULLISH" || it.category === "MOMENTUM";
+        const advCls = isOnePct ? "adv-1" : "adv-2";
+        const advTxt = isOnePct
+          ? `⚡ ADVISOR: 1.0% QUICK TARGET ($${(it.entry * 1.01).toFixed(4)})`
+          : `🚀 ADVISOR: 2.0% FULL TARGET ($${(it.entry * 1.02).toFixed(4)})`;
+        return `
+          <div class="sig-card ${clsMap[it.category] || 'cat-OPTIMAL'}" onclick="selectSignalCard('${it.symbol}', ${it.entry}, ${it.sl}, ${it.t1})">
+            <div class="sig-top">
+              <strong>#${idx + 1} · ${it.symbol}/USDT <span style="color:var(--muted);font-size:0.78rem;">(${it.exchange})</span></strong>
+              <span class="sig-badge" style="color:${colMap[it.category]};background:rgba(255,255,255,0.06);">${it.category}</span>
+            </div>
+            <div class="advice-pill ${advCls}">${advTxt}</div>
+            <div class="sig-lvls">
+              <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">ENTRY</div><b>$${it.entry.toFixed(4)}</b></div>
+              <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">STOP</div><b style="color:var(--red);">$${it.sl.toFixed(4)}</b></div>
+              <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T1 (BE)</div><b style="color:var(--green);">$${it.t1.toFixed(4)}</b></div>
+              <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T2</div><b style="color:var(--gold);">$${it.t2.toFixed(4)}</b></div>
+            </div>
+            <div style="font-size:0.75rem; color:var(--muted);">🛡️ Move SL to Break-Even near T1; click card to plot levels on chart.</div>
+          </div>`;
+      }).join("");
+    }
+    function loadCaseStudies(manual = false) {
       const old = document.getElementById("gviz_feed");
       if (old) old.remove();
-
-      window.google = window.google || {};
-      window.google.visualization = window.google.visualization || {};
+      window.google = window.google || {}; window.google.visualization = window.google.visualization || {};
       window.google.visualization.Query = {
         setResponse: function(resp) {
-          if (!resp || !resp.table || !resp.table.rows) {
-            grid.innerHTML = `<div style="color:var(--muted);">No live case studies posted yet.</div>`;
-            return;
-          }
+          if (!resp || !resp.table || !resp.table.rows) return;
           const cols = resp.table.cols.map(c => String(c.label || "").trim().toLowerCase());
           const iSym = cols.indexOf("symbol"), iEx = cols.indexOf("exchange"), iSrc = cols.indexOf("source");
           const iEnt = cols.indexOf("entry"), iSl = cols.indexOf("sl"), iT1 = cols.indexOf("t1"), iT2 = cols.indexOf("t2");
-          const iFlg = cols.indexOf("flags");
+          const iFlg = cols.indexOf("flags"), iBtc = cols.indexOf("btc_tier");
 
-          const items = [], seen = {};
-          const rows = resp.table.rows;
-          for (let i = rows.length - 1; i >= 0 && items.length < 24; i--) {
+          const items = [], seen = {}, rows = resp.table.rows;
+          for (let i = rows.length - 1; i >= 0 && items.length < 30; i--) {
             const c = rows[i].c || [];
             const val = idx => (idx >= 0 && c[idx] && c[idx].v !== null) ? c[idx].v : "";
             const src = String(val(iSrc)).trim().toUpperCase();
-            if (!["FEED", "AUTO", "MOM", "TOP", "RS", "MAIN", "MOM-F"].includes(src)) continue;
+            if (src.includes("SHADOW") || src === "CTRL") continue;
             const sym = String(val(iSym)).trim().toUpperCase();
             const entry = parseFloat(val(iEnt) || 0);
             if (!sym || seen[sym] || entry <= 0) continue;
             seen[sym] = true;
 
             const flg = String(val(iFlg)).toLowerCase();
-            let cat = "OPTIMAL";
-            if (flg.includes("momentum") || src.includes("MOM")) cat = "MOMENTUM";
-            else if (flg.includes("top_movers") || src === "TOP") cat = "TOP MOVERS";
-            else if (flg.includes("rs") || src === "RS") cat = "BTC-INDEPENDENT";
+            let cat = "OPTIMAL", prio = 1;
+            if (flg.includes("rs") || src === "RS") { cat = "BTC-INDEPENDENT"; prio = 2; }
+            else if (flg.includes("momentum") || src.includes("MOM")) { cat = "MOMENTUM"; prio = 3; }
+            else if (flg.includes("top_movers") || src === "TOP") { cat = "TOP MOVERS"; prio = 4; }
 
             items.push({
-              symbol: sym, exchange: String(val(iEx) || "Binance"), category: cat,
+              symbol: sym, exchange: String(val(iEx) || "Binance"), category: cat, prio: prio,
+              btc_regime: String(val(iBtc) || "BULLISH").toUpperCase(),
               entry: entry, sl: parseFloat(val(iSl) || 0), t1: parseFloat(val(iT1) || 0), t2: parseFloat(val(iT2) || 0)
             });
           }
-          if (!items.length) {
-            grid.innerHTML = `<div style="color:var(--muted);">No active case studies right now — check back after the next hourly scan.</div>`;
-            return;
-          }
-          grid.innerHTML = items.map((it, idx) => `
-            <div class="sig-card" onclick="selectSignalCard('${it.symbol}', ${it.entry}, ${it.sl}, ${it.t1})">
-              <div class="sig-top"><strong>#${idx + 1} · ${it.symbol}/USDT (${it.exchange})</strong><span class="sig-badge">${it.category}</span></div>
-              <div class="sig-lvls">
-                <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">ENTRY</div><b>$${it.entry.toFixed(4)}</b></div>
-                <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">STOP</div><b style="color:var(--red);">$${it.sl.toFixed(4)}</b></div>
-                <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T1 (BE)</div><b style="color:var(--green);">$${it.t1.toFixed(4)}</b></div>
-                <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T2</div><b style="color:var(--gold);">$${it.t2.toFixed(4)}</b></div>
-              </div>
-              <div style="font-size:0.76rem; color:var(--muted);">🛡️ <strong>Break-Even Lesson:</strong> Move Stop-Loss to entry near T1; lock 1%–2% disciplined profit.</div>
-            </div>`).join("");
+          items.sort((a, b) => a.prio - b.prio);
+          allCases = items;
+          document.getElementById("sync_stamp").textContent = "· Updated " + new Date().toLocaleTimeString();
+          renderFilteredCases();
         }
       };
-
       const sc = document.createElement("script");
       sc.id = "gviz_feed";
-      sc.src = "https://docs.google" + ".com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?sheet=Sheet1&tqx=out:json&t=" + Date.now();
+      sc.src = "https://docs.google" + ".com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?sheet=latest_feed&tqx=out:json&t=" + Date.now();
+      sc.onerror = () => {
+        const sc2 = document.createElement("script");
+        sc2.src = "https://docs.google" + ".com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?sheet=Sheet1&tqx=out:json&t=" + Date.now();
+        document.body.appendChild(sc2);
+      };
       document.body.appendChild(sc);
     }
 
@@ -410,26 +517,20 @@
       const px = parseFloat(document.getElementById("live_price").textContent.replace("$", "") || 0);
       if (amt < 5 || px <= 0) return alert("Enter a valid practice amount.");
       let pnlStr = "—", pnlNum = 0;
-
       if (side === "BUY") {
         if (amt > state.wallet) return alert("Insufficient practice USDT!");
         state.wallet -= amt;
-        const qty = amt / px;
         const prev = state.holdings[sym] || { qty: 0, cost: 0 };
-        state.holdings[sym] = { qty: prev.qty + qty, cost: prev.cost + amt };
+        state.holdings[sym] = { qty: prev.qty + (amt / px), cost: prev.cost + amt };
       } else {
         const h = state.holdings[sym];
         if (!h || h.qty <= 0) return alert(`No ${sym} holding available to sell!`);
-        const sellVal = Math.min(amt, h.qty * px);
-        const sellQty = sellVal / px;
-        const avgBuy = h.cost / h.qty;
+        const sellVal = Math.min(amt, h.qty * px), sellQty = sellVal / px, avgBuy = h.cost / h.qty;
         pnlNum = (px - avgBuy) * sellQty;
         pnlStr = (pnlNum >= 0 ? "+$" : "-$") + Math.abs(pnlNum).toFixed(2);
-        state.wallet += sellVal;
-        h.qty -= sellQty; h.cost -= avgBuy * sellQty;
+        state.wallet += sellVal; h.qty -= sellQty; h.cost -= avgBuy * sellQty;
         if (h.qty <= 0.000001) delete state.holdings[sym];
       }
-
       state.orders.unshift({ time: new Date().toLocaleTimeString(), side, sym, px: px.toFixed(4), amt: amt.toFixed(2), pnl: pnlStr, pnlNum });
       saveState();
       document.getElementById("trade_log").innerHTML = `✅ <strong>${side} ${sym}</strong> ($${amt.toFixed(2)}) @ $${px.toFixed(4)} (${pnlStr})<br>` + document.getElementById("trade_log").innerHTML;
@@ -444,18 +545,16 @@
       document.getElementById("aud_closed").textContent = sells.length;
       document.getElementById("aud_wr").textContent = (sells.length ? (wins / sells.length * 100) : 0).toFixed(1) + "%";
       document.getElementById("aud_pnl").textContent = (netPnl >= 0 ? "+$" : "-$") + Math.abs(netPnl).toFixed(2);
-
       const hKeys = Object.keys(state.holdings);
       document.getElementById("holdings_tbody").innerHTML = hKeys.length
         ? hKeys.map(k => `<tr><td><strong>${k}</strong></td><td>${state.holdings[k].qty.toFixed(5)}</td><td>$${(state.holdings[k].cost / state.holdings[k].qty).toFixed(4)}</td><td>$${state.holdings[k].cost.toFixed(2)}</td></tr>`).join("")
         : `<tr><td colspan="4" style="color:var(--muted);">No active holdings yet.</td></tr>`;
-
       document.getElementById("orders_tbody").innerHTML = state.orders.length
         ? state.orders.map(o => `<tr><td>${o.time}</td><td style="color:${o.side === 'BUY' ? 'var(--green)' : 'var(--red)'};font-weight:700;">${o.side}</td><td><strong>${o.sym}</strong></td><td>$${o.px}</td><td>$${o.amt}</td><td>${o.pnl}</td></tr>`).join("")
         : `<tr><td colspan="6" style="color:var(--muted);">No practice orders recorded yet.</td></tr>`;
     }
 
-    function setPlanCap(cap) { state.cap = cap; state.wallet = cap; state.holdings = {}; state.orders = []; saveState(); alert(`Practice Wallet set to $${cap} USDT.`); }
+    function setPlanCap(cap, name) { state.cap = cap; state.wallet = cap; state.holdings = {}; state.orders = []; saveState(); alert(`${name} preview active ($${cap} Practice Wallet).`); }
     function resetPracticeAccount() { state.wallet = state.cap; state.holdings = {}; state.orders = []; saveState(); }
 
     const s = document.createElement("script");
@@ -465,6 +564,7 @@
         document.getElementById("btc_price").textContent = `BTC/USDT: $${(+d.lastPrice).toLocaleString()} (${(+d.priceChangePercent).toFixed(2)}% 24h)`;
       });
       refreshAuditUI(); loadChart(); loadCaseStudies();
+      setInterval(() => loadCaseStudies(false), 300000);
     };
     document.head.appendChild(s);
   </script>
