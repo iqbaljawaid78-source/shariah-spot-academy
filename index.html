@@ -459,55 +459,70 @@
           </div>`;
       }).join("");
     }
+    function parseSheetRows(resp) {
+      if (!resp || !resp.table || !resp.table.rows) return [];
+      const cols = resp.table.cols.map(c => String(c.label || "").trim().toLowerCase());
+      const findCol = names => cols.findIndex(c => names.includes(c));
+      const iSym = findCol(["symbol", "coin", "pair", "asset"]);
+      const iEx = findCol(["exchange", "ex"]);
+      const iSrc = findCol(["source", "src", "type"]);
+      const iEnt = findCol(["entry", "entry_price", "price"]);
+      const iSl = findCol(["sl", "stop_loss", "stop"]);
+      const iT1 = findCol(["t1", "tp1", "target1"]);
+      const iT2 = findCol(["t2", "tp2", "target2"]);
+      const iFlg = findCol(["flags", "category", "cat", "tag"]);
+      const iBtc = findCol(["btc_tier", "btc_state", "regime"]);
+
+      const items = [], seen = {}, rows = resp.table.rows;
+      for (let i = rows.length - 1; i >= 0 && items.length < 30; i--) {
+        const c = rows[i].c || [];
+        const val = idx => (idx >= 0 && c[idx] && c[idx].v !== null) ? c[idx].v : "";
+        const src = String(val(iSrc)).trim().toUpperCase();
+        if (src.includes("SHADOW") || src === "CTRL") continue;
+        let sym = String(val(iSym)).trim().toUpperCase().replace("/USDT", "").replace("USDT", "");
+        const entry = parseFloat(val(iEnt) || 0);
+        if (!sym || seen[sym] || entry <= 0) continue;
+        seen[sym] = true;
+
+        const flg = (String(val(iFlg)) + " " + src).toLowerCase();
+        let cat = "OPTIMAL", prio = 1;
+        if (flg.includes("rs") || flg.includes("independent")) { cat = "BTC-INDEPENDENT"; prio = 2; }
+        else if (flg.includes("mom")) { cat = "MOMENTUM"; prio = 3; }
+        else if (flg.includes("top")) { cat = "TOP MOVERS"; prio = 4; }
+
+        items.push({
+          symbol: sym, exchange: String(val(iEx) || "Binance"), category: cat, prio: prio,
+          btc_regime: String(val(iBtc) || "BULLISH").toUpperCase(),
+          entry: entry, sl: parseFloat(val(iSl) || 0), t1: parseFloat(val(iT1) || 0), t2: parseFloat(val(iT2) || 0)
+        });
+      }
+      items.sort((a, b) => a.prio - b.prio);
+      return items;
+    }
+
     function loadCaseStudies(manual = false) {
       const old = document.getElementById("gviz_feed");
       if (old) old.remove();
       window.google = window.google || {}; window.google.visualization = window.google.visualization || {};
       window.google.visualization.Query = {
         setResponse: function(resp) {
-          if (!resp || !resp.table || !resp.table.rows) return;
-          const cols = resp.table.cols.map(c => String(c.label || "").trim().toLowerCase());
-          const iSym = cols.indexOf("symbol"), iEx = cols.indexOf("exchange"), iSrc = cols.indexOf("source");
-          const iEnt = cols.indexOf("entry"), iSl = cols.indexOf("sl"), iT1 = cols.indexOf("t1"), iT2 = cols.indexOf("t2");
-          const iFlg = cols.indexOf("flags"), iBtc = cols.indexOf("btc_tier");
-
-          const items = [], seen = {}, rows = resp.table.rows;
-          for (let i = rows.length - 1; i >= 0 && items.length < 30; i--) {
-            const c = rows[i].c || [];
-            const val = idx => (idx >= 0 && c[idx] && c[idx].v !== null) ? c[idx].v : "";
-            const src = String(val(iSrc)).trim().toUpperCase();
-            if (src.includes("SHADOW") || src === "CTRL") continue;
-            const sym = String(val(iSym)).trim().toUpperCase();
-            const entry = parseFloat(val(iEnt) || 0);
-            if (!sym || seen[sym] || entry <= 0) continue;
-            seen[sym] = true;
-
-            const flg = String(val(iFlg)).toLowerCase();
-            let cat = "OPTIMAL", prio = 1;
-            if (flg.includes("rs") || src === "RS") { cat = "BTC-INDEPENDENT"; prio = 2; }
-            else if (flg.includes("momentum") || src.includes("MOM")) { cat = "MOMENTUM"; prio = 3; }
-            else if (flg.includes("top_movers") || src === "TOP") { cat = "TOP MOVERS"; prio = 4; }
-
-            items.push({
-              symbol: sym, exchange: String(val(iEx) || "Binance"), category: cat, prio: prio,
-              btc_regime: String(val(iBtc) || "BULLISH").toUpperCase(),
-              entry: entry, sl: parseFloat(val(iSl) || 0), t1: parseFloat(val(iT1) || 0), t2: parseFloat(val(iT2) || 0)
-            });
+          let items = parseSheetRows(resp);
+          if (items.length > 0) {
+            allCases = items;
+            document.getElementById("sync_stamp").textContent = "· Updated " + new Date().toLocaleTimeString();
+            renderFilteredCases();
+          } else if (!manual) {
+            loadCaseStudies(true);
+          } else {
+            allCases = [];
+            renderFilteredCases();
           }
-          items.sort((a, b) => a.prio - b.prio);
-          allCases = items;
-          document.getElementById("sync_stamp").textContent = "· Updated " + new Date().toLocaleTimeString();
-          renderFilteredCases();
         }
       };
+      const sheetName = manual ? "Sheet1" : "latest_feed";
       const sc = document.createElement("script");
       sc.id = "gviz_feed";
-      sc.src = "https://docs.google" + ".com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?sheet=latest_feed&tqx=out:json&t=" + Date.now();
-      sc.onerror = () => {
-        const sc2 = document.createElement("script");
-        sc2.src = "https://docs.google" + ".com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?sheet=Sheet1&tqx=out:json&t=" + Date.now();
-        document.body.appendChild(sc2);
-      };
+      sc.src = "https://docs.google" + ".com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?sheet=" + sheetName + "&tqx=out:json&t=" + Date.now();
       document.body.appendChild(sc);
     }
 
