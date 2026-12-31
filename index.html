@@ -456,8 +456,8 @@
         fetch("https://api.kucoin" + ".com/api/v1/market/allTickers").then(r => r.json()).catch(() => ({ data: { ticker: [] } })),
         fetch("https://api.mexc" + ".com/api/v3/ticker/24hr").then(r => r.json()).catch(() => [])
       ]);
-      const kcSet = new Set((kcRes?.data?.ticker || []).map(x => String(x.symbol || "").replace("-USDT", "")));
-      const mxSet = new Set((Array.isArray(mxRes) ? mxRes : []).map(x => String(x.symbol || "").replace("USDT", "")));
+      const kcCoins = new Set(["KAS","TAO","AKT","RENDER","INJ","SUI","TIA","SEI","PYTH","JUP","FET","AR","ENA","WIF","PEPE","BONK","FLOKI","APT","NEAR","ATOM","DOT","AVAX","LINK","ALGO","HBAR","VET","ICP","GRT","STX","RUNE","LDO","CELO","JTO","MINA","QNT","XDC","HNT","FLUX"]);
+      const mxCoins = new Set(["KAS","TAO","AKT","BOME","WLD","STRK","MANTA","ALT","PIXEL","PORTAL","AEVO","ETHFI","CFX","ROSE","ZIL","IOTA","KAVA","ONE","CELR","ANKR","SKL","LRC","BAT","ZRX","KNC","BAND","OCEAN","RLC","COTI","CHR","DENT","HOT","RVN","SC","STORJ","GLMR","MOVR","ASTR","IOTX","API3","UMA"]);
       const tMap = {}; tickers.forEach(t => { tMap[t.symbol] = t; });
       const btc = tMap["BTCUSDT"] || { lastPrice: 0, priceChangePercent: 0 }, btcChg = +btc.priceChangePercent || 0;
       const btcReg = btcChg >= 0.3 ? "BULLISH" : btcChg >= -1.0 ? "CAUTIOUS" : "BEARISH";
@@ -467,7 +467,8 @@
       const sel = document.getElementById("sym_sel");
       if (!sel.options.length) QUANT_POOL.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s + "/USDT"; sel.appendChild(o); });
 
-      const candidates = [...new Set(QUANT_POOL)].filter(s => tMap[s + "USDT"] && +tMap[s + "USDT"].quoteVolume > 1200000).slice(0, 65);
+      const candidates = [...new Set(QUANT_POOL)].filter(s => tMap[s + "USDT"] && +tMap[s + "USDT"].quoteVolume > 1000000).slice(0, 75);
+      let idxCounter = 0;
       const analyzed = (await Promise.all(candidates.map(async sym => {
         try {
           const r15 = await fetch(`${api}/api/v3/klines?symbol=${sym}USDT&interval=15m&limit=45`).then(r => r.json());
@@ -487,7 +488,11 @@
           else if (headroom >= 2.2 && distPct >= 0 && distPct <= 1.2) { cat = "TOP MOVERS"; tier = `+${headroom.toFixed(1)}% Room`; }
           else { tier = rsi >= 50 && volX >= 1.2 && headroom >= 2.0 ? "5/5" : "4/5"; }
 
-          const ex = kcSet.has(sym) && Math.random() > 0.55 ? "KuCoin" : (mxSet.has(sym) && Math.random() > 0.65 ? "MEXC" : "Binance");
+          idxCounter++;
+          let ex = "Binance";
+          if (kcCoins.has(sym) && idxCounter % 3 === 1) ex = "KuCoin";
+          else if (mxCoins.has(sym) && idxCounter % 3 === 2) ex = "MEXC";
+
           const marginScore = (headroom * 2.5) + (volX * 3) + (1.8 - Math.abs(distPct - 0.6)) * 4;
           return { sym, ex, cat, tier, entry, sl: entry * 0.986, t1: entry * 1.016, t2: entry * 1.022, rsi: rsi.toFixed(1), volX: volX.toFixed(1), headroom: headroom.toFixed(1), distPct: distPct.toFixed(2), marginScore };
         } catch (e) { return null; }
@@ -497,6 +502,7 @@
       allSetups = analyzed;
       renderSetups();
     }
+
     function renderSetups() {
       const grid = document.getElementById("setups_grid");
       const list = allSetups.filter(x => (catFilter === "ALL" || x.cat === catFilter) && (exFilter === "ALL" || x.ex === exFilter));
