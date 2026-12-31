@@ -86,16 +86,33 @@
   <div class="modal-bg" id="login_modal">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="color:var(--gold);">🔐 Academy Member Sign In</h3>
+        <h3 style="color:var(--gold);">🔐 Academy Member Portal</h3>
         <button class="f-pill" onclick="closeLoginModal()">✕</button>
       </div>
-      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">Enter your Academy username and password to unlock your plan tier and virtual wallet.</p>
-      <label style="font-size:0.8rem; color:var(--muted);">Username</label>
-      <input type="text" id="login_user" placeholder="e.g. ali_ali" style="width:100%; margin:4px 0 10px;" />
-      <label style="font-size:0.8rem; color:var(--muted);">Password</label>
-      <input type="password" id="login_pass" placeholder="Enter password" style="width:100%; margin:4px 0 10px;" />
-      <div id="login_msg" style="font-size:0.8rem; color:var(--red); margin-bottom:8px;"></div>
-      <button class="btn btn-gold" style="width:100%; padding:11px;" onclick="submitMemberLogin()">🚀 Unlock Academy Portal</button>
+      <div style="display:flex; gap:6px; margin-bottom:12px;">
+        <button class="f-pill active" id="m_tab_in" onclick="switchAuthMode('IN')">Sign In</button>
+        <button class="f-pill" id="m_tab_up" onclick="switchAuthMode('UP')">🆕 Start 7-Day Free Trial</button>
+      </div>
+
+      <div id="auth_box_in">
+        <label style="font-size:0.8rem; color:var(--muted);">Username</label>
+        <input type="text" id="login_user" placeholder="e.g. ali_ali" style="width:100%; margin:4px 0 10px;" />
+        <label style="font-size:0.8rem; color:var(--muted);">Password</label>
+        <input type="password" id="login_pass" placeholder="Enter password" style="width:100%; margin:4px 0 10px;" />
+        <div id="login_msg" style="font-size:0.8rem; color:var(--red); margin-bottom:8px;"></div>
+        <button class="btn btn-gold" style="width:100%; padding:11px;" onclick="submitMemberLogin()">🚀 Unlock Academy Portal</button>
+      </div>
+
+      <div id="auth_box_up" style="display:none;">
+        <label style="font-size:0.8rem; color:var(--muted);">Full Name</label>
+        <input type="text" id="reg_name" placeholder="e.g. Ahmed Khan" style="width:100%; margin:4px 0 8px;" />
+        <label style="font-size:0.8rem; color:var(--muted);">Choose Username</label>
+        <input type="text" id="reg_user" placeholder="e.g. ahmed_spot" style="width:100%; margin:4px 0 8px;" />
+        <label style="font-size:0.8rem; color:var(--muted);">Choose Password (min 4 chars)</label>
+        <input type="password" id="reg_pass" placeholder="Create password" style="width:100%; margin:4px 0 10px;" />
+        <div id="reg_msg" style="font-size:0.8rem; color:var(--red); margin-bottom:8px;"></div>
+        <button class="btn btn-green" onclick="submitFreeSignup()">🎓 Activate $300 Free Trial</button>
+      </div>
     </div>
   </div>
 
@@ -316,8 +333,34 @@
     let chart, rsiChart, candleSeries, ema20Series, ema50Series, volSeries, rsiSeries, ws, candlesData = [], priceLines = [], allCases = [], activeFilter = "ALL";
 
     function saveState() { localStorage.setItem("acad_sim_state", JSON.stringify(state)); refreshAuditUI(); }
-    function openLoginModal() { document.getElementById("login_msg").textContent = ""; document.getElementById("login_modal").classList.add("open"); }
+    function openLoginModal() {
+      document.getElementById("login_msg").textContent = "";
+      document.getElementById("reg_msg").textContent = "";
+      document.getElementById("login_modal").classList.add("open");
+    }
     function closeLoginModal() { document.getElementById("login_modal").classList.remove("open"); }
+
+    function switchAuthMode(mode) {
+      document.getElementById("auth_box_in").style.display = mode === "IN" ? "block" : "none";
+      document.getElementById("auth_box_up").style.display = mode === "UP" ? "block" : "none";
+      document.getElementById("m_tab_in").classList.toggle("active", mode === "IN");
+      document.getElementById("m_tab_up").classList.toggle("active", mode === "UP");
+    }
+
+    function submitFreeSignup() {
+      const fName = document.getElementById("reg_name").value.trim();
+      const uName = document.getElementById("reg_user").value.trim().toLowerCase();
+      const pw = document.getElementById("reg_pass").value.trim();
+      const msg = document.getElementById("reg_msg");
+      if (!fName || uName.length < 3 || pw.length < 4) {
+        msg.textContent = "Enter full name, username (3+ chars), and password (4+ chars).";
+        return;
+      }
+      member = { username: uName, full_name: fName, plan: "FREE", days_left: 7 };
+      localStorage.setItem("acad_member", JSON.stringify(member));
+      state.cap = 300; state.wallet = 300; state.holdings = {}; state.orders = [];
+      saveState(); updateAuthUI(); renderFilteredCases(); closeLoginModal();
+    }
 
     function handleAuthBtn() {
       if (member) {
