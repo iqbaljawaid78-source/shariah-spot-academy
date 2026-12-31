@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shariah Spot Trading Academy</title>
+    <title>Shariah Spot Trading Academy</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#f0b90b" />
+  <style>
   <style>
     :root { --bg: #0b0e11; --panel: #161a1e; --border: #2b3139; --text: #eaecef; --muted: #848e9c; --gold: #f0b90b; --green: #0ecb81; --red: #f6465d; --cyan: #06b6d4; --purple: #a855f7; }
     [data-theme="light"] { --bg: #f8fafc; --panel: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569; --gold: #d97706; }
@@ -417,6 +421,7 @@
           const iU = cols.indexOf("username"), iP = cols.indexOf("password_hash"), iN = cols.indexOf("full_name");
           const iPl = cols.indexOf("plan"), iSt = cols.indexOf("status"), iEx = cols.indexOf("expiry_date"), iBal = cols.indexOf("virtual_balance");
           const plainHash = await sha256Hex(pIn);
+          const saltedUserHash = await sha256Hex("shariah_spot_academy_2026_salt:" + uIn + ":" + pIn);
           const saltedHash = await sha256Hex("shariah_spot_academy_2026_salt:" + pIn);
 
           for (const r of resp.table.rows) {
@@ -424,7 +429,7 @@
             const val = idx => (idx >= 0 && c[idx] && c[idx].v !== null) ? String(c[idx].f || c[idx].v).trim() : "";
             if (val(iU).toLowerCase() === uIn) {
               const storedPw = val(iP);
-              if (storedPw !== saltedHash && storedPw !== plainHash && storedPw !== pIn) { msg.textContent = "Invalid password."; return; }
+              if (storedPw !== saltedUserHash && storedPw !== saltedHash && storedPw !== plainHash && storedPw !== pIn) { msg.textContent = "Invalid password."; return; }
               if (val(iSt).toUpperCase() !== "ACTIVE") { msg.textContent = "Account is suspended. Contact Academy Support."; return; }
               const exp = new Date(val(iEx));
               const daysLeft = isNaN(exp.getTime()) ? 30 : Math.ceil((exp - new Date()) / 86400000);
@@ -806,6 +811,9 @@
       setInterval(loadCaseStudies, 300000);
     };
     document.head.appendChild(s);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
   </script>
 </body>
 </html>
