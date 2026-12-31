@@ -87,41 +87,41 @@
     </div>
   </div>
 
-  <div class="modal-bg" id="login_modal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="color:var(--gold);">🔐 Academy Member Portal</h3>
-        <button class="f-pill" onclick="closeLoginModal()">✕</button>
+  <div class="modal-bg" id="login_modal" style="background:rgba(0,0,0,0.85);">
+    <div class="modal-box" style="background:#161a1e; color:#eaecef; border:1.5px solid #f0b90b; box-shadow:0 12px 40px rgba(0,0,0,0.8);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="color:#f0b90b; margin:0;">🔐 Academy Member Portal</h3>
+        <button type="button" onclick="closeLoginModal()" style="background:#2b3139; color:#fff; border:none; border-radius:6px; padding:4px 10px; cursor:pointer; font-weight:700;">✕</button>
       </div>
-      <div style="display:flex; gap:6px; margin-bottom:12px;">
-        <button class="f-pill active" id="m_tab_in" onclick="switchAuthMode('IN')">Sign In</button>
-        <button class="f-pill" id="m_tab_up" onclick="switchAuthMode('UP')">🆕 Start 7-Day Free Trial</button>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button type="button" id="m_tab_in" onclick="switchAuthMode('IN')" style="flex:1; padding:7px; border-radius:8px; border:1px solid #f0b90b; background:#1e2329; color:#f0b90b; font-weight:700; cursor:pointer;">Sign In</button>
+        <button type="button" id="m_tab_up" onclick="switchAuthMode('UP')" style="flex:1; padding:7px; border-radius:8px; border:1px solid #2b3139; background:#1e2329; color:#eaecef; font-weight:700; cursor:pointer;">🆕 Free Trial Sign Up</button>
       </div>
 
       <div id="auth_box_in">
-        <label style="font-size:0.8rem; color:var(--muted);">Username</label>
-        <input type="text" id="login_user" placeholder="e.g. ali_ali" style="width:100%; margin:4px 0 10px;" />
-        <label style="font-size:0.8rem; color:var(--muted);">Password</label>
-        <div style="position:relative; margin:4px 0 10px;">
-          <input type="password" id="login_pass" placeholder="Enter password" style="width:100%; padding-right:42px;" />
-          <button type="button" onclick="togglePwVis('login_pass', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); cursor:pointer; font-size:1rem;">👁️</button>
+        <label style="font-size:0.82rem; color:#94a3b8;">Username</label>
+        <input type="text" id="login_user" placeholder="e.g. ali_ali" style="width:100%; margin:5px 0 12px; background:#0b0e11; color:#ffffff; border:1px solid #474d57; padding:9px; border-radius:8px;" />
+        <label style="font-size:0.82rem; color:#94a3b8;">Password</label>
+        <div style="position:relative; margin:5px 0 12px;">
+          <input type="password" id="login_pass" placeholder="Enter password" style="width:100%; padding:9px 42px 9px 9px; background:#0b0e11; color:#ffffff; border:1px solid #474d57; border-radius:8px;" />
+          <button type="button" onclick="togglePwVis('login_pass', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:#eaecef; cursor:pointer; font-size:1.1rem;">👁️</button>
         </div>
-        <div id="login_msg" style="font-size:0.8rem; color:var(--red); margin-bottom:8px;"></div>
-        <button class="btn btn-gold" style="width:100%; padding:11px;" onclick="submitMemberLogin()">🚀 Unlock Academy Portal</button>
+        <div id="login_msg" style="font-size:0.82rem; color:#f6465d; margin-bottom:10px; min-height:18px;"></div>
+        <button type="button" onclick="submitMemberLogin()" style="width:100%; padding:11px; background:#f0b90b; color:#000; border:none; border-radius:8px; font-weight:800; cursor:pointer;">🚀 Unlock Academy Portal</button>
       </div>
 
       <div id="auth_box_up" style="display:none;">
-        <label style="font-size:0.8rem; color:var(--muted);">Full Name</label>
-        <input type="text" id="reg_name" placeholder="e.g. Ahmed Khan" style="width:100%; margin:4px 0 8px;" />
-        <label style="font-size:0.8rem; color:var(--muted);">Choose Username</label>
-        <input type="text" id="reg_user" placeholder="e.g. ahmed_spot" style="width:100%; margin:4px 0 8px;" />
-        <label style="font-size:0.8rem; color:var(--muted);">Choose Password (min 4 chars)</label>
-        <div style="position:relative; margin:4px 0 10px;">
-          <input type="password" id="reg_pass" placeholder="Create password" style="width:100%; padding-right:42px;" />
-          <button type="button" onclick="togglePwVis('reg_pass', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); cursor:pointer; font-size:1rem;">👁️</button>
+        <label style="font-size:0.82rem; color:#94a3b8;">Full Name</label>
+        <input type="text" id="reg_name" placeholder="e.g. Ahmed Khan" style="width:100%; margin:5px 0 10px; background:#0b0e11; color:#ffffff; border:1px solid #474d57; padding:9px; border-radius:8px;" />
+        <label style="font-size:0.82rem; color:#94a3b8;">Choose Username</label>
+        <input type="text" id="reg_user" placeholder="e.g. ahmed_spot" style="width:100%; margin:5px 0 10px; background:#0b0e11; color:#ffffff; border:1px solid #474d57; padding:9px; border-radius:8px;" />
+        <label style="font-size:0.82rem; color:#94a3b8;">Choose Password (min 4 chars)</label>
+        <div style="position:relative; margin:5px 0 12px;">
+          <input type="password" id="reg_pass" placeholder="Create password" style="width:100%; padding:9px 42px 9px 9px; background:#0b0e11; color:#ffffff; border:1px solid #474d57; border-radius:8px;" />
+          <button type="button" onclick="togglePwVis('reg_pass', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:#eaecef; cursor:pointer; font-size:1.1rem;">👁️</button>
         </div>
-        <div id="reg_msg" style="font-size:0.8rem; color:var(--red); margin-bottom:8px;"></div>
-        <button class="btn btn-green" onclick="submitFreeSignup()">🎓 Activate $300 Free Trial</button>
+        <div id="reg_msg" style="font-size:0.82rem; color:#f6465d; margin-bottom:10px; min-height:18px;"></div>
+        <button type="button" onclick="submitFreeSignup()" style="width:100%; padding:11px; background:#0ecb81; color:#fff; border:none; border-radius:8px; font-weight:800; cursor:pointer;">🎓 Activate $300 Free Trial</button>
       </div>
     </div>
   </div>
@@ -421,15 +421,17 @@
           const iU = cols.indexOf("username"), iP = cols.indexOf("password_hash"), iN = cols.indexOf("full_name");
           const iPl = cols.indexOf("plan"), iSt = cols.indexOf("status"), iEx = cols.indexOf("expiry_date"), iBal = cols.indexOf("virtual_balance");
           const plainHash = await sha256Hex(pIn);
-          const saltedUserHash = await sha256Hex("shariah_spot_academy_2026_salt:" + uIn + ":" + pIn);
-          const saltedHash = await sha256Hex("shariah_spot_academy_2026_salt:" + pIn);
+          const h1 = await sha256Hex("shariah_spot_academy_2026_salt:" + uIn + ":" + pIn);
+          const h2 = await sha256Hex("shariah_spot_academy_2026_salt:" + pIn);
+          const h3 = await sha256Hex(pIn);
+          const validHashes = [h1, h1.slice(0, 32), h2, h2.slice(0, 32), h3, h3.slice(0, 32), pIn];
 
           for (const r of resp.table.rows) {
             const c = r.c || [];
             const val = idx => (idx >= 0 && c[idx] && c[idx].v !== null) ? String(c[idx].f || c[idx].v).trim() : "";
             if (val(iU).toLowerCase() === uIn) {
               const storedPw = val(iP);
-              if (storedPw !== saltedUserHash && storedPw !== saltedHash && storedPw !== plainHash && storedPw !== pIn) { msg.textContent = "Invalid password."; return; }
+              if (!validHashes.includes(storedPw)) { msg.textContent = "Invalid password."; return; }
               if (val(iSt).toUpperCase() !== "ACTIVE") { msg.textContent = "Account is suspended. Contact Academy Support."; return; }
               const exp = new Date(val(iEx));
               const daysLeft = isNaN(exp.getTime()) ? 30 : Math.ceil((exp - new Date()) / 86400000);
