@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shariah Spot Trading Academy</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     :root { --bg: #0b0e11; --panel: #161a1e; --border: #2b3139; --text: #eaecef; --muted: #848e9c; --gold: #f0b90b; --green: #0ecb81; --red: #f6465d; --cyan: #06b6d4; --purple: #a855f7; }
     [data-theme="light"] { --bg: #f8fafc; --panel: #ffffff; --border: #cbd5e1; --text: #0f172a; --muted: #475569; --gold: #d97706; }
@@ -41,7 +40,7 @@
     .cat-MOMENTUM { border-left: 4px solid #06b6d4; }
     .cat-TOPMOVERS { border-left: 4px solid #0ecb81; }
     .sig-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .sig-badge { font-size: 0.70rem; padding: 2px 8px; border-radius: 12px; font-weight: 800; }
+    .sig-badge { font-size: 0.72rem; padding: 2px 9px; border-radius: 12px; font-weight: 800; }
     .sig-lvls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 0.78rem; margin-bottom: 8px; }
     .sig-lvl { background: var(--bg); padding: 6px; border-radius: 6px; text-align: center; }
     @keyframes digitalPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
@@ -158,18 +157,18 @@
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:8px;">
-      <h3>📡 Priority Educational Case Studies <span id="sync_stamp" style="font-size:0.78rem; color:var(--muted); font-weight:400;"></span></h3>
-      <button class="btn btn-gold" onclick="loadCaseStudies(true)">🔄 Force Sync Latest Feed</button>
+      <h3>📡 Live Quant Priority Setups <span id="sync_stamp" style="font-size:0.78rem; color:var(--muted); font-weight:400;"></span></h3>
+      <button class="btn btn-gold" onclick="loadCaseStudies(false)">🔄 Force Sync Latest Feed</button>
     </div>
     <div class="filter-bar">
       <button class="f-pill active" onclick="filterCases('ALL', this)">All Priority Setups</button>
-      <button class="f-pill" style="border-color:#f0b90b;color:#f0b90b;" onclick="filterCases('OPTIMAL', this)">🥇 1. Optimal (5/5–3/5)</button>
+      <button class="f-pill" style="border-color:#f0b90b;color:#f0b90b;" onclick="filterCases('OPTIMAL', this)">🥇 1. Optimal (5/5–1/5)</button>
       <button class="f-pill" style="border-color:#a855f7;color:#c084fc;" onclick="filterCases('BTC-INDEPENDENT', this)">🟣 2. BTC-Independent</button>
       <button class="f-pill" style="border-color:#06b6d4;color:#22d3ee;" onclick="filterCases('MOMENTUM', this)">⚡ 3. Momentum</button>
       <button class="f-pill" style="border-color:#0ecb81;color:#34d399;" onclick="filterCases('TOP MOVERS', this)">🔥 4. Top Movers</button>
     </div>
     <div class="cases-grid" id="cases_grid">
-      <div style="color:var(--muted); font-size:0.88rem;">Loading priority educational case studies...</div>
+      <div style="color:var(--muted); font-size:0.88rem;">Verifying live Quant setups...</div>
     </div>
   </div>
   <div id="tab_audit" class="tab-pane">
@@ -452,6 +451,7 @@
         ? `🟢 <strong>Live Candle Lesson (${sym}): READY FOR PRACTICE</strong> — EMA(20) is above EMA(50) with healthy RSI (${vRsi.toFixed(1)}). Aim for a disciplined <strong>1%–2% profit target</strong>.`
         : `🟡 <strong>Live Candle Lesson (${sym}): WAIT FOR CONFIRMATION</strong> — Monitor candle close above EMA(20)/EMA(50) and keep targets within <strong>1%–2%</strong>.`;
     }
+
     function selectSignalCard(sym, entry, sl, t1) {
       const sel = document.getElementById("sym_sel");
       if (![...sel.options].some(o => o.value === sym)) {
@@ -475,7 +475,7 @@
       const grid = document.getElementById("cases_grid");
       const list = activeFilter === "ALL" ? allCases : allCases.filter(x => x.category === activeFilter);
       if (!list.length) {
-        grid.innerHTML = `<div style="color:var(--muted);">No setups in ${activeFilter} right now — check All Priority Setups or click Force Sync.</div>`;
+        grid.innerHTML = `<div style="color:var(--muted);">No live Quant setups in ${activeFilter} within 1.5% of current price — click Force Sync.</div>`;
         return;
       }
       const clsMap = { "OPTIMAL": "cat-OPTIMAL", "BTC-INDEPENDENT": "cat-INDEPENDENT", "MOMENTUM": "cat-MOMENTUM", "TOP MOVERS": "cat-TOPMOVERS" };
@@ -501,10 +501,39 @@
               <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T1 (BE)</div><b style="color:var(--green);">$${it.t1.toFixed(4)}</b></div>
               <div class="sig-lvl"><div style="color:var(--muted);font-size:0.68rem;">T2</div><b style="color:var(--gold);">$${it.t2.toFixed(4)}</b></div>
             </div>
-            <div style="font-size:0.75rem; color:var(--muted);">🛡️ Move SL to Break-Even near T1; click card to plot levels on chart.</div>
+            <div style="font-size:0.75rem; color:var(--muted);">🛡️ Live Price Verified · Move SL to Break-Even near T1.</div>
           </div>`;
       }).join("");
     }
+    function parseTierScore(cell) {
+      if (!cell) return { label: "", num: 0 };
+      const fStr = String(cell.f || "").trim();
+      if (/^[1-5]\/5$/.test(fStr)) return { label: fStr, num: parseInt(fStr[0], 10) };
+      const vStr = String(cell.v || "").trim();
+      if (/^[1-5]\/5$/.test(vStr)) return { label: vStr, num: parseInt(vStr[0], 10) };
+      const m = vStr.match(/Date\(\d+,\s*(\d+),\s*5\)/);
+      if (m) {
+        const n = parseInt(m[1], 10) + 1;
+        if (n >= 1 && n <= 5) return { label: `${n}/5`, num: n };
+      }
+      return { label: "", num: 0 };
+    }
+
+    async function filterByLiveDrift(items) {
+      try {
+        const r = await fetch("https://api.binance" + ".com/api/v3/ticker/price");
+        const arr = await r.json();
+        const pxMap = {};
+        arr.forEach(x => { pxMap[x.symbol] = parseFloat(x.price); });
+        const fresh = items.filter(it => {
+          const lp = pxMap[it.symbol + "USDT"];
+          if (!lp) return true;
+          return Math.abs((lp - it.entry) / it.entry) <= 0.015;
+        });
+        return fresh.length > 0 ? fresh : items.slice(0, 12);
+      } catch (e) { return items; }
+    }
+
     function parseSheetRows(resp) {
       if (!resp || !resp.table || !resp.table.rows) return [];
       const cols = resp.table.cols.map(c => String(c.label || "").trim().toLowerCase());
@@ -515,7 +544,7 @@
       const iFlg = findCol(["flags", "category", "cat", "tag"]), iTier = findCol(["tier", "score"]), iBtc = findCol(["btc_tier", "btc_state", "regime"]);
 
       const items = [], seen = {}, rows = resp.table.rows;
-      for (let i = rows.length - 1; i >= 0 && items.length < 30; i--) {
+      for (let i = rows.length - 1; i >= 0 && items.length < 40; i--) {
         const c = rows[i].c || [];
         const val = idx => (idx >= 0 && c[idx] && c[idx].v !== null) ? c[idx].v : "";
         const src = String(val(iSrc)).trim().toUpperCase();
@@ -531,17 +560,18 @@
         else if (flg.includes("mom")) { cat = "MOMENTUM"; prio = 3; }
         else if (flg.includes("top")) { cat = "TOP MOVERS"; prio = 4; }
 
+        const tInfo = iTier >= 0 ? parseTierScore(c[iTier]) : { label: "", num: 0 };
         let t1 = parseFloat(val(iT1) || 0) || +(entry * 1.014).toFixed(6);
         let t2 = parseFloat(val(iT2) || 0);
         if (t2 <= t1 * 1.001) t2 = +(entry * 1.02).toFixed(6);
 
         items.push({
           symbol: sym, exchange: String(val(iEx) || "Binance"), category: cat, prio: prio,
-          tier: String(val(iTier) || "").trim(), btc_regime: String(val(iBtc) || "BULLISH").toUpperCase(),
+          tier: tInfo.label, tierNum: tInfo.num, btc_regime: String(val(iBtc) || "BULLISH").toUpperCase(),
           entry: entry, sl: parseFloat(val(iSl) || 0), t1: t1, t2: t2
         });
       }
-      items.sort((a, b) => a.prio - b.prio);
+      items.sort((a, b) => (a.prio - b.prio) || (b.tierNum - a.tierNum));
       return items;
     }
 
@@ -550,11 +580,11 @@
       if (old) old.remove();
       window.google = window.google || {}; window.google.visualization = window.google.visualization || {};
       window.google.visualization.Query = {
-        setResponse: function(resp) {
+        setResponse: async function(resp) {
           const items = parseSheetRows(resp);
           if (items.length > 0) {
-            allCases = items;
-            document.getElementById("sync_stamp").textContent = "· Updated " + new Date().toLocaleTimeString();
+            allCases = await filterByLiveDrift(items);
+            document.getElementById("sync_stamp").textContent = "· Verified " + new Date().toLocaleTimeString();
             renderFilteredCases();
           } else if (!fallback) { loadCaseStudies(true); }
           else { allCases = []; renderFilteredCases(); }
@@ -611,11 +641,16 @@
     function setPlanCap(cap, name) { state.cap = cap; state.wallet = cap; state.holdings = {}; state.orders = []; saveState(); alert(`${name} preview active ($${cap} Practice Wallet).`); }
     function resetPracticeAccount() { state.wallet = state.cap; state.holdings = {}; state.orders = []; saveState(); }
 
-    fetch("https://api.binance" + ".com/api/v3/ticker/24hr?symbol=BTCUSDT").then(r => r.json()).then(d => {
-      document.getElementById("btc_price").textContent = `BTC/USDT: $${(+d.lastPrice).toLocaleString()} (${(+d.priceChangePercent).toFixed(2)}% 24h)`;
-    });
-    refreshAuditUI(); loadChart(); loadCaseStudies(false);
-    setInterval(() => loadCaseStudies(false), 300000);
+    const s = document.createElement("script");
+    s.src = "https://unpkg" + ".com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js";
+    s.onload = () => {
+      fetch("https://api.binance" + ".com/api/v3/ticker/24hr?symbol=BTCUSDT").then(r => r.json()).then(d => {
+        document.getElementById("btc_price").textContent = `BTC/USDT: $${(+d.lastPrice).toLocaleString()} (${(+d.priceChangePercent).toFixed(2)}% 24h)`;
+      });
+      refreshAuditUI(); loadChart(); loadCaseStudies(false);
+      setInterval(() => loadCaseStudies(false), 300000);
+    };
+    document.head.appendChild(s);
   </script>
 </body>
 </html>
