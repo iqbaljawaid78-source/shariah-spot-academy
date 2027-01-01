@@ -352,14 +352,14 @@
       const grid = document.getElementById("setups_grid");
       grid.innerHTML = `<div style="color:var(--gold);">⚡ Scanning 125+ Halal Spot coins across Binance, KuCoin & MEXC...</div>`;
       const api = "https://api.binance" + ".com";
-      const tickers = await fetch(`${api}/api/v3/ticker/24hr`).then(r => r.json());
+      const tickers = await fetch(api + "/api/v3/ticker/24hr").then(r => r.json());
       const kcCoins = new Set(["KAS","TAO","AKT","RENDER","INJ","SUI","TIA","SEI","PYTH","JUP","FET","AR","ENA","WIF","PEPE","BONK","FLOKI","APT","NEAR","ATOM","DOT","AVAX","LINK","ALGO","HBAR","VET","ICP","GRT","STX","RUNE","LDO","CELO","JTO"]);
       const mxCoins = new Set(["KAS","TAO","AKT","BOME","WLD","STRK","MANTA","ALT","PIXEL","PORTAL","AEVO","ETHFI","CFX","ROSE","ZIL","IOTA","KAVA","ONE","CELR","ANKR","SKL","LRC","BAT","ZRX","KNC","BAND","OCEAN","RLC","COTI"]);
       const tMap = {}; tickers.forEach(t => { tMap[t.symbol] = t; });
       const btc = tMap["BTCUSDT"] || { lastPrice: 0, priceChangePercent: 0 }, btcChg = +btc.priceChangePercent || 0;
       const gauge = btcChg >= 0.6 ? "STRONG BUY" : btcChg >= -0.4 ? "NEUTRAL / SELECTIVE" : "CAUTIOUS / DEFENSIVE";
-      document.getElementById("btc_main_txt").innerHTML = `🟢 BTC/USDT: $${(+btc.lastPrice).toLocaleString()} (${btcChg >= 0 ? '+' : ''}${btcChg.toFixed(2)}% 24h) · Gauge: <span style="color:var(--gold);">${gauge}</span>`;
-      document.getElementById("btc_meta_txt").textContent = `Target Advisor: ${btcChg >= 0.3 ? "2.0% Net Target" : "1.0% Quick Net + Break-Even"}`;
+      document.getElementById("btc_main_txt").innerHTML = '🟢 BTC/USDT: $' + (+btc.lastPrice).toLocaleString() + ' (' + (btcChg >= 0 ? '+' : '') + btcChg.toFixed(2) + '% 24h) · Gauge: <span style="color:var(--gold);">' + gauge + '</span>';
+      document.getElementById("btc_meta_txt").textContent = 'Target Advisor: ' + (btcChg >= 0.3 ? '2.0% Net Target' : '1.0% Quick Net + Break-Even');
 
       const sel = document.getElementById("sym_sel");
       if (!sel.options.length) QUANT_POOL.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s + "/USDT"; sel.appendChild(o); });
@@ -367,7 +367,6 @@
       const candidates = [...new Set(QUANT_POOL)].filter(s => tMap[s + "USDT"] && +tMap[s + "USDT"].quoteVolume > 800000).sort((a, b) => (+tMap[b + "USDT"].priceChangePercent) - (+tMap[a + "USDT"].priceChangePercent)).slice(0, 36);
       let idxC = 0; const analyzed = [];
       for (let i = 0; i < candidates.length; i += 6) {
-        const res = await Promise.all(candidates.slice(i, i + 6).map(async sym => {
           try {
             const [r15, r1h] = await Promise.all([fetch(`${api}/api/v3/klines?symbol=${sym}USDT&interval=15m&limit=50`).then(r => r.json()), fetch(`${api}/api/v3/klines?symbol=${sym}USDT&interval=1h&limit=50`).then(r => r.json())]);
             const c15 = r15.map(k => +k[4]), v15 = r15.map(k => +k[5]), h1h = r1h.map(k => +k[2]), l1h = r1h.map(k => +k[3]), c1h = r1h.map(k => +k[4]);
