@@ -430,33 +430,75 @@
       }
       analyzed.sort((a, b) => b.score - a.score); allSetups = analyzed; renderSetups();
     }
-
-    function renderSetups() {
-      const grid = document.getElementById("setups_grid");
-      const list = allSetups.filter(x => (catFilter === "ALL" || x.cat === catFilter) && (exFilter === "ALL" || x.ex === exFilter));
-      const maxSigs = member ? member.max : 3;
-      const availEl = document.getElementById("avail_usdt_lbl"); if (availEl) availEl.textContent = `${state.wallet.toFixed(2)} USDT`;
-      grid.innerHTML = list.map((it, idx) => {
-        const locked = idx >= maxSigs, isTwo = +it.headroom >= 2.1 && it.cat !== "MOMENTUM";
-        const dot = it.bothConf ? "🟢 BOTH (RSI+BB+MFI)" : "🔵 RSI+EMA";
-        const zoomTxt = locked ? (lang === "ur" ? "🔒 ہفتہ وار پرو ($15) سے ان لاک کریں" : "🔒 Unlock with Weekly Pro ($15)") : (isTwo ? `🚀 ADVISOR: 2.0% NET ($${fmtPx(it.t2)})` : `⚡ ADVISOR: 1.0% QUICK ($${fmtPx(it.entry * 1.012)})`);
-        return '<div class="setup-card" style="opacity:' + (locked ? '0.62' : '1') + ';" onclick="' + (locked ? 'openAuth()' : "openSetupFocus('" + it.sym + "')") + '">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">' +
-            '<strong>#' + (idx + 1) + ' ' + it.sym + '/USDT <span style="font-size:0.74rem;color:var(--gold);">[' + it.ex + ']</span></strong>' +
-            '<span style="font-size:0.73rem;font-weight:800;color:var(--cyan);">' + it.cat + ' · ' + it.tier + '</span>' +
-          '</div>' +
-          '<div style="font-size:0.73rem;margin-bottom:5px;color:var(--muted);">' + dot + ' · 📊 <b style="color:var(--text);">' + it.histAcc + '%</b> (~' + it.avgC + 'c)</div>' +
-          '<div class="zoom-advice ' + (isTwo ? 'za-2' : 'za-1') + '">' + zoomTxt + '</div>' +
-          '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:0.76rem;margin-bottom:7px;">' +
-            '<div>Entry<br><b>' + (locked ? '••••' : '$' + fmtPx(it.entry)) + '</b></div>' +
-            '<div>Stop<br><b style="color:var(--red);">' + (locked ? '••••' : '$' + fmtPx(it.sl)) + '</b></div>' +
-            '<div>T1 (+1.4%)<br><b style="color:var(--green);">' + (locked ? '••••' : '$' + fmtPx(it.t1)) + '</b></div>' +
-            '<div>T2 (+2.0%)<br><b style="color:var(--gold);">' + (locked ? '••••' : '$' + fmtPx(it.t2)) + '</b></div>' +
-          '</div>' +
-          '<div style="font-size:0.74rem;color:var(--muted);">⚡ <span class="term-link" onclick="event.stopPropagation();openTerm(\'Fresh EMA(20)\')">Fresh EMA(20)</span> (+' + it.distPct + '%) · <span class="term-link" onclick="event.stopPropagation();openTerm(\'3-Touch Support\')">Sup3 $' + fmtPx(it.sup3) + '</span></div>' +
-        '</div>';
-      }).join("") || '<div style="color:var(--muted);">No setups match this filter right now.</div>';
+    function activateMember(user, name, planCode, expMs) {
+      localStorage.removeItem("acad_device_lock");
+      const pObj = PLANS.find(x => x.id === planCode) || PLANS[0];
+      member = { user, name, plan: pObj.id, planName: pObj.name, lvl: pObj.lvl, max: pObj.max, exp_ms: expMs };
+      localStorage.setItem("acad_member", JSON.stringify(member));
+      state.cap = pObj.cap; if (state.wallet < pObj.cap) state.wallet = pObj.cap;
+      saveSim(); updateAuthHdr(); renderSetups(); closeAuth();
     }
+
+    function doLogin() {
+      const msg = document.getElementById("in_msg");
+      if (!document.getElementById("chk_in").checked) { msg.textContent = "Please accept the educational disclaimer."; return; }
+      const u = document.getElementById("in_user").value.trim().toLowerCase(), pw = document.getElementById("in_pass").value.trim();
+      if (!u || !pw) { msg.textContent = "Enter username and password."; return; }
+      if (u === "ali_ali" && pw === "Ali@2027") { activateMember(u, "Ali Raza", "MONTHLY_50", Date.now() + 28 * 86400000); return; }
+      if (u === "expert_demo" && pw === "Pro@2027") { activateMember(u, "Crypto Reviewer", "WEEKLY_15", 1767177000000 + 7 * 86400000); return; }
+      const db = JSON.parse(localStorage.getItem("acad_users_db") || "{}");
+      if (db[u] && db[u].pass === pw) {
+        if (db[u].exp_ms && Date.now() > db[u].exp_ms) { msg.textContent = "Trial expired. Contact Admin."; return; }
+        activateMember(u, db[u].name, db[u].plan, db[u].exp_ms); return;
+      }
+      msg.textContent = "Invalid username or password.";
+    }
+
+    function doSignup() {
+      const msg = document.getElementById("up_msg");
+      if (!document.getElementById("chk_up").checked) { msg.textContent = "Please accept the educational disclaimer."; return; }
+      if (localStorage.getItem("acad_device_lock") === "1") { msg.textContent = "⛔ Free trial already used on this device."; return; }
+      const name = document.getElementById("up_name").value.trim(), u = document.getElementById("up_user").value.trim().toLowerCase(), pw = document.getElementById("up_pass").value.trim();
+      if (!name || u.length < 3 || pw.length < 4) { msg.textContent = "Enter valid name, username (3+ chars), and password (4+ chars)."; return; }
+      const exp = Date.now() + 7 * 86400000;
+      const db = JSON.parse(localStorage.getItem("acad_users_db") || "{}");
+      db[u] = { pass: pw, name, plan: "FREE", exp_ms: exp };
+      localStorage.setItem("acad_users_db", JSON.stringify(db));
+      localStorage.setItem("acad_device_lock", "1");
+      activateMember(u, name, "FREE", exp);
+    }
+
+    function fitChartsMobile() {
+      const cb = document.getElementById("chart_box"), rb = document.getElementById("rsi_box");
+      if (chart && cb) chart.applyOptions({ width: cb.clientWidth, height: cb.clientHeight || 300 });
+      if (rsiChart && rb) rsiChart.applyOptions({ width: rb.clientWidth, height: rb.clientHeight || 90 });
+    }
+    window.addEventListener("resize", fitChartsMobile);
+    window.addEventListener("orientationchange", () => setTimeout(fitChartsMobile, 150));
+
+    let chartLines = [];
+    async function openSetupFocus(sym) {
+      const it = allSetups.find(x => x.sym === sym);
+      if (!it) return;
+      focusedSetup = it;
+      const sel = document.getElementById("sym_sel");
+      if (![...sel.options].some(o => o.value === sym)) {
+        const o = document.createElement("option"); o.value = sym; o.textContent = sym + "/USDT"; sel.appendChild(o);
+      }
+      sel.value = sym;
+      await loadChart(it);
+      fitChartsMobile();
+      if (cSeries) {
+        chartLines.forEach(l => cSeries.removePriceLine(l)); chartLines = [];
+        chartLines.push(cSeries.createPriceLine({ price: +it.entry, color: "#f0b90b", lineWidth: 1, lineStyle: 2, title: "ENTRY" }));
+        chartLines.push(cSeries.createPriceLine({ price: +it.t1, color: "#0ecb81", lineWidth: 1, lineStyle: 2, title: "TP1" }));
+        chartLines.push(cSeries.createPriceLine({ price: +it.sl, color: "#f6465d", lineWidth: 1, lineStyle: 2, title: "STOP" }));
+        chart.timeScale().fitContent();
+      }
+      if (typeof renderCoinLab === "function") renderCoinLab(it);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function renderCoinLab(it) {
       const lvl = member ? member.lvl : 0;
       document.getElementById("setups_grid").innerHTML = `<div class="setup-card" style="grid-column:1/-1;border-color:var(--gold);">
