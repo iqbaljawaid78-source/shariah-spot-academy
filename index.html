@@ -33,7 +33,13 @@
     .tab-pane { display: none; padding: 16px; }
     .tab-pane.active { display: block; }
     .grid-2 { display: grid; grid-template-columns: 1.75fr 1fr; gap: 14px; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .grid-2 > .card { min-width: 0; overflow: hidden; }
+    #chart_box, #rsi_box { width: 100% !important; max-width: 100% !important; overflow: hidden; }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      #chart_box { height: 280px !important; }
+      #rsi_box { height: 85px !important; }
+    }
     .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
     .pill { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
