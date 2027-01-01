@@ -295,7 +295,7 @@
     }
 
     function wilsonCI(hits, n) {
-      if (!n || n <= 0) return;
+      if (!n || n <= 0) return [0, 0];
       const z = 1.96, p = hits / n, d = 1 + (z * z) / n;
       const c = (p + (z * z) / (2 * n)) / d;
       const h = (z * Math.sqrt((p * (1 - p) + (z * z) / (4 * n)) / n)) / d;
