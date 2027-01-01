@@ -367,8 +367,12 @@
       const candidates = [...new Set(QUANT_POOL)].filter(s => tMap[s + "USDT"] && +tMap[s + "USDT"].quoteVolume > 800000).sort((a, b) => (+tMap[b + "USDT"].priceChangePercent) - (+tMap[a + "USDT"].priceChangePercent)).slice(0, 36);
       let idxC = 0; const analyzed = [];
       for (let i = 0; i < candidates.length; i += 6) {
+        const slice = candidates.slice(i, i + 6);
+        const res = await Promise.all(slice.map(async sym => {
           try {
-            const [r15, r1h] = await Promise.all([fetch(`${api}/api/v3/klines?symbol=${sym}USDT&interval=15m&limit=50`).then(r => r.json()), fetch(`${api}/api/v3/klines?symbol=${sym}USDT&interval=1h&limit=50`).then(r => r.json())]);
+            const u15 = api + "/api/v3/klines?symbol=" + sym + "USDT&interval=15m&limit=50";
+            const u1h = api + "/api/v3/klines?symbol=" + sym + "USDT&interval=1h&limit=50";
+            const [r15, r1h] = await Promise.all([fetch(u15).then(r => r.json()), fetch(u1h).then(r => r.json())]);
             const c15 = r15.map(k => +k[4]), v15 = r15.map(k => +k[5]), h1h = r1h.map(k => +k[2]), l1h = r1h.map(k => +k[3]), c1h = r1h.map(k => +k[4]);
             const entry = c15[c15.length - 1], e20_15 = calcEMA(c15, 20).pop(), e20_1h = calcEMA(c1h, 20).pop();
             if (entry < e20_15 * 0.996 || entry < e20_1h * 0.996) return null;
