@@ -295,12 +295,25 @@
     }
 
     function wilsonCI(hits, n) {
-      if (n <= 0) return;
+      if (!n || n <= 0) return;
       const z = 1.96, p = hits / n, d = 1 + (z * z) / n;
       const c = (p + (z * z) / (2 * n)) / d;
       const h = (z * Math.sqrt((p * (1 - p) + (z * z) / (4 * n)) / n)) / d;
       return [Math.max(0, +((c - h) * 100).toFixed(1)), Math.min(100, +((c + h) * 100).toFixed(1))];
     }
+
+    (function injectAppIcon() {
+      try {
+        const cv = document.createElement("canvas"); cv.width = 512; cv.height = 512;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#0b0e11"; ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = "#f0b90b"; ctx.lineWidth = 26; ctx.beginPath(); ctx.arc(256, 256, 190, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#0ecb81"; ctx.lineWidth = 30; ctx.lineCap = "round"; ctx.beginPath();
+        ctx.moveTo(160, 315); ctx.lineTo(230, 240); ctx.lineTo(285, 275); ctx.lineTo(355, 180); ctx.stroke();
+        const pngUrl = cv.toDataURL("image/png");
+        document.querySelectorAll("link[rel*='icon']").forEach(el => el.href = pngUrl);
+      } catch (e) {}
+    })();
 
     // Rule 3: Walk-Forward Out-of-Sample Evaluation (hides when N < 30; pessimistic SL-first + 0.30% drag)
     function computeWalkForwardOOS(bars) {
