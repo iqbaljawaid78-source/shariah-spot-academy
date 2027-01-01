@@ -58,6 +58,21 @@
   </style>
 </head>
 <body>
+  <div id="age_gate" style="position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;">
+    <div class="card" style="max-width:440px;width:100%;border:2px solid var(--gold);">
+      <h3 style="margin:0 0 8px;color:var(--gold);">⚖️ 18+ Age &amp; Educational Terms</h3>
+      <p style="font-size:0.85rem;line-height:1.55;color:var(--muted);">
+        Welcome to <b>Shariah Spot Trading Academy</b>. All charts, indicators, and practice tools are strictly for <b>educational simulation</b>—not financial advice or profit guarantees.
+      </p>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.82rem;margin:10px 0;">
+        <input type="checkbox" id="age_chk" checked />
+        <span>I confirm I am <b>18+ years old</b> and accept the Educational Terms &amp; Privacy Policy.</span>
+      </label>
+      <button class="btn gold" style="width:100%;padding:10px;" onclick="if(document.getElementById('age_chk').checked){localStorage.setItem('acad_18_ok','1');document.getElementById('age_gate').style.display='none';}">Confirm &amp; Enter Academy</button>
+    </div>
+  </div>
+  <script>if(localStorage.getItem('acad_18_ok')==='1')document.getElementById('age_gate').style.display='none';</script>
+  
   <header class="topbar">
     <div class="brand" data-i18n="brand">◈ SHARIAH SPOT ACADEMY</div>
     <div class="hdr-actions">
@@ -565,6 +580,8 @@
             '<div>T2 (+2.0%)<br><b style="color:var(--gold);">' + (locked ? '••••' : '$' + fmtPx(it.t2)) + '</b></div>' +
           '</div>' +
           '<div style="font-size:0.74rem;color:var(--muted);">⚡ <span class="term-link" onclick="event.stopPropagation();openTerm(\'Fresh EMA(20)\')">Fresh EMA(20)</span> (+' + it.distPct + '%) · <span class="term-link" onclick="event.stopPropagation();openTerm(\'3-Touch Support\')">Sup3 $' + fmtPx(it.sup3) + '</span></div>' +
+                    '<div style="margin-top:6px;padding-top:5px;border-top:1px dashed var(--line);font-size:0.71rem;color:var(--gold);">⚖️ Educational analysis only — not financial advice.</div>' +
+
         '</div>';
       }).join("") || '<div style="color:var(--muted);">No setups match this filter right now.</div>';
     }
