@@ -294,7 +294,7 @@
       return al === 0 ? 100 : 100 - 100 / (1 + ag / al);
     }
 
-    function wilsonCI(hits, n) {
+        function wilsonCI(hits, n) {       if (!n || n <= 0) return { lo: 0, hi: 0 };       const z = 1.96, p = hits / n, d = 1 + (z * z) / n;       const c = (p + (z * z) / (2 * n)) / d;       const h = (z * Math.sqrt((p * (1 - p) + (z * z) / (4 * n)) / n)) / d;       return { lo: Math.max(0, +((c - h) * 100).toFixed(1)), hi: Math.min(100, +((c + h) * 100).toFixed(1)) };     } {
       if (!n || n <= 0) return [0, 0];
       const z = 1.96, p = hits / n, d = 1 + (z * z) / n;
       const c = (p + (z * z) / (2 * n)) / d;
@@ -333,7 +333,7 @@
         }
       }
       if (n < 30) return { visible: false, n };
-      const wr = +((hits / n) * 100).toFixed(1), [lo, hi] = wilsonCI(hits, n);
+      const wr = +((hits / n) * 100).toFixed(1), [lo, hi] = const ci = wilsonCI(hits, n);
       return { visible: true, n, wr, lo, hi };
     }
 
@@ -589,7 +589,7 @@
         const resolved = appendLedger.filter(x => x.cohort === c && ["TP1_HIT", "SL_HIT", "EXPIRED"].includes(x.status));
         const n = resolved.length, wins = resolved.filter(x => x.status === "TP1_HIT").length;
         const wr = n ? +((wins / n) * 100).toFixed(1) : 0;
-        const [lo, hi] = wilsonCI(wins, n);
+        const [lo, hi] = const lo = ci.lo, hi = ci.hi;
         const meanR = n ? +(resolved.reduce((a, b) => a + (b.rMultiple || 0), 0) / n).toFixed(3) : 0;
         summary[c] = { n, wins, wr, lo, hi, meanR, open: appendLedger.filter(x => x.cohort === c && x.status === "OPEN").length, noData: appendLedger.filter(x => x.cohort === c && x.status === "NO_DATA").length };
       });
