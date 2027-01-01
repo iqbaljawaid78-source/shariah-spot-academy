@@ -261,7 +261,7 @@
     let state = JSON.parse(localStorage.getItem("acad_sim_state") || "null") || { cap: 300, wallet: 300, holdings: {}, orders: [], dailyPnlPct: 0, lots: [] };
     let side = "BUY", catFilter = "ALL", exFilter = "ALL", allSetups = [], focusedSetup = null, chart, rsiChart, cSeries, e20Series, e50Series, rSeries;
 
-    function fmtPx(p) { const v = +p || 0; return v <= 0 ? "0.0000" : v < 0.01 ? v.toFixed(6) : v < 1 ? v.toFixed(5) : v < 100 ? v.toFixed(4) : v.toFixed(2); }
+    function fmtPx(p) { const v = +p || 0; return v <= 0 ? "0.0000" : v < 0.001 ? v.toFixed(8) : v < 1 ? v.toFixed(5) : v < 100 ? v.toFixed(4) : v.toFixed(2); }
     function toggleLang() { lang = lang === "en" ? "ur" : "en"; localStorage.setItem("acad_lang", lang); applyLang(); }
     function applyLang() {
       document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
