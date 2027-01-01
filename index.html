@@ -484,10 +484,10 @@
             const u1h = api + "/api/v3/klines?symbol=" + sym + "USDT&interval=1h&limit=45";            const o15 = r15.map(k => +k[1]), h15 = r15.map(k => +k[2]), l15 = r15.map(k => +k[3]), c15 = r15.map(k => +k[4]), v15 = r15.map(k => +k[5]);
             const h1h = r1h.map(k => +k[2]), l1h = r1h.map(k => +k[3]), c1h = r1h.map(k => +k[4]);
             const entry = c15[c15.length - 1], e20_15 = calcEMA(c15, 20).pop(), e20_1h = calcEMA(c1h, 20).pop(), e50_1h = calcEMA(c1h, 50).pop();
-            if (entry < e20_15 * 0.996 || entry < e20_1h * 0.996 || e20_1h < e50_1h * 0.996) return null;
+            if (entry < e20_15 * 0.992) return null;
 
             const r7 = calcRSI(c15, 7), r14 = calcRSI(c15, 14);
-            if (r14 < 44 || r14 > 67) return null;
+            if (r14 < 38 || r14 > 72) return null;
 
             // 1. ATR & Anti-Stop-Hunt Liquidity Buffer (0.45 * ATR below 3-Touch Support)
             let atrSum = 0;
