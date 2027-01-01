@@ -404,27 +404,23 @@
         const locked = idx >= maxSigs, isTwo = +it.headroom >= 2.1 && it.cat !== "MOMENTUM";
         const dot = it.bothConf ? "🟢 BOTH (RSI+BB+MFI)" : "🔵 RSI+EMA";
         const zoomTxt = locked ? (lang === "ur" ? "🔒 ہفتہ وار پرو ($15) سے ان لاک کریں" : "🔒 Unlock with Weekly Pro ($15)") : (isTwo ? `🚀 ADVISOR: 2.0% NET ($${fmtPx(it.t2)})` : `⚡ ADVISOR: 1.0% QUICK ($${fmtPx(it.entry * 1.012)})`);
-        return `<div class="setup-card" style="opacity:${locked ? '0.62' : '1'};" onclick="${locked ? 'openAuth()' : `openSetupFocus('${it.sym}')`}">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-            <strong>#${idx + 1} ${it.sym}/USDT <span style="font-size:0.74rem;color:var(--gold);">[${it.ex}]</span></strong>
-            <span style="font-size:0.73rem;font-weight:800;color:var(--cyan);">${it.cat} · ${it.tier}</span>
-          </div>
-          <div style="font-size:0.73rem;margin-bottom:5px;color:var(--muted);">${dot} · 📊 <b style="color:var(--text);">${it.histAcc}%</b> (~${it.avgC}c)</div>
-          <div class="zoom-advice ${isTwo ? 'za-2' : 'za-1'}">${zoomTxt}</div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:0.76rem;margin-bottom:7px;">
-            <div>Entry<br><b>${locked ? '••••' : '$' + fmtPx(it.entry)}</b></div>
-            <div>Stop<br><b style="color:var(--red);">${locked ? '••••' : '$' + fmtPx(it.sl)}</b></div>
-            <div>T1 (+1.4%)<br><b style="color:var(--green);">${locked ? '••••' : '$' + fmtPx(it.t1)}</b></div>
-            <div>T2 (+2.0%)<br><b style="color:var(--gold);">${locked ? '••••' : '$' + fmtPx(it.t2)}</b></div>
-          </div>
-          <div style="font-size:0.74rem;color:var(--muted);">
-            ⚡ <span class="term-link" onclick="event.stopPropagation();openTerm('Fresh EMA(20)')">Fresh EMA(20)</span> (+${it.distPct}%) · <span class="term-link" onclick="event.stopPropagation();openTerm('3-Touch Support')">Sup3 $${fmtPx(it.sup3)}</span>
-          </div>
-        </div>`;
-      }).join("") || `<div style="color:var(--muted);">Scanning setups...</div>`;
+        return '<div class="setup-card" style="opacity:' + (locked ? '0.62' : '1') + ';" onclick="' + (locked ? 'openAuth()' : "openSetupFocus('" + it.sym + "')") + '">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">' +
+            '<strong>#' + (idx + 1) + ' ' + it.sym + '/USDT <span style="font-size:0.74rem;color:var(--gold);">[' + it.ex + ']</span></strong>' +
+            '<span style="font-size:0.73rem;font-weight:800;color:var(--cyan);">' + it.cat + ' · ' + it.tier + '</span>' +
+          '</div>' +
+          '<div style="font-size:0.73rem;margin-bottom:5px;color:var(--muted);">' + dot + ' · 📊 <b style="color:var(--text);">' + it.histAcc + '%</b> (~' + it.avgC + 'c)</div>' +
+          '<div class="zoom-advice ' + (isTwo ? 'za-2' : 'za-1') + '">' + zoomTxt + '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:0.76rem;margin-bottom:7px;">' +
+            '<div>Entry<br><b>' + (locked ? '••••' : '$' + fmtPx(it.entry)) + '</b></div>' +
+            '<div>Stop<br><b style="color:var(--red);">' + (locked ? '••••' : '$' + fmtPx(it.sl)) + '</b></div>' +
+            '<div>T1 (+1.4%)<br><b style="color:var(--green);">' + (locked ? '••••' : '$' + fmtPx(it.t1)) + '</b></div>' +
+            '<div>T2 (+2.0%)<br><b style="color:var(--gold);">' + (locked ? '••••' : '$' + fmtPx(it.t2)) + '</b></div>' +
+          '</div>' +
+          '<div style="font-size:0.74rem;color:var(--muted);">⚡ <span class="term-link" onclick="event.stopPropagation();openTerm(\'Fresh EMA(20)\')">Fresh EMA(20)</span> (+' + it.distPct + '%) · <span class="term-link" onclick="event.stopPropagation();openTerm(\'3-Touch Support\')">Sup3 $' + fmtPx(it.sup3) + '</span></div>' +
+        '</div>';
+      }).join("") || '<div style="color:var(--muted);">No setups match this filter right now.</div>';
     }
-
-    function openSetupFocus(sym) { const it = allSetups.find(x => x.sym === sym); if (!it) return; focusedSetup = it; document.getElementById("sym_sel").value = sym; loadChart(it); renderCoinLab(it); window.scrollTo({ top: 0, behavior: "smooth" }); }
     function renderCoinLab(it) {
       const lvl = member ? member.lvl : 0;
       document.getElementById("setups_grid").innerHTML = `<div class="setup-card" style="grid-column:1/-1;border-color:var(--gold);">
