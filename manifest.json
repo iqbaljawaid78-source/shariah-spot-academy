@@ -1,16 +1,17 @@
 {
   "name": "Shariah Spot Trading Academy",
-  "short_name": "Shariah Spot",
-  "start_url": "./index.html",
+  "short_name": "Spot Academy",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0b0e11",
   "theme_color": "#f0b90b",
-  "orientation": "any",
   "icons": [
     {
       "src": "https://flaticon.com",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
