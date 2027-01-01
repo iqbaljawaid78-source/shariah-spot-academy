@@ -400,10 +400,23 @@
             const avgC = Math.max(3.5, +(8.5 - volX * 1.1).toFixed(1));
             const distPct = ((entry - e20_15) / e20_15) * 100, chg1h = ((entry - c1h[c1h.length - 4]) / c1h[c1h.length - 4]) * 100;
             let cat = "OPTIMAL", tier = "4/5";
-            if (chg1h > 0.8 && (btcChg < 0.2 || chg1h > btcChg + 1.0)) { cat = "BTC-INDEPENDENT"; tier = chg1h > 2.0 ? "Tier 1 RS" : "Tier 2 RS"; }
-            else if (volX >= 1.4 && r14 >= 50) { cat = "MOMENTUM"; tier = volX.toFixed(1) + "x Vol"; }
-            else if (headroom >= 2.2 && distPct <= 1.5) { cat = "TOP MOVERS"; tier = "+" + headroom.toFixed(1) + "% Room"; }
-            else { tier = (volX >= 1.25 && headroom >= 2.0) ? "5/5" : "4/5"; }
+            const isOptimal = (r14 >= 50 && r14 <= 66 && volX >= 1.2 && headroom >= 1.8 && entry > e20_1h);
+            if (isOptimal) {
+              cat = "OPTIMAL";
+              tier = (volX >= 1.4 && headroom >= 2.2 && r7 >= 52) ? "5/5" : "4/5";
+            } else if (chg1h > 0.8 && (btcChg < 0.2 || chg1h > btcChg + 1.0)) {
+              cat = "BTC-INDEPENDENT";
+              tier = chg1h > 2.0 ? "Tier 1 RS" : "Tier 2 RS";
+            } else if (volX >= 1.45 && r14 >= 50) {
+              cat = "MOMENTUM";
+              tier = volX.toFixed(1) + "x Vol";
+            } else if (headroom >= 2.2 && distPct <= 1.5) {
+              cat = "TOP MOVERS";
+              tier = "+" + headroom.toFixed(1) + "% Room";
+            } else {
+              cat = "OPTIMAL";
+              tier = "3/5";
+            }
             return { sym, ex, cat, tier, entry, sl: entry * 0.986, t1: entry * 1.016, t2: entry * 1.022, r7: r7.toFixed(1), r14: r14.toFixed(1), volX: volX.toFixed(1), headroom: headroom.toFixed(1), distPct: distPct.toFixed(2), sup3, bothConf, histAcc, avgC, score: headroom * 3 + volX * 3.5 };
           } catch (e) { return null; }
         }));
