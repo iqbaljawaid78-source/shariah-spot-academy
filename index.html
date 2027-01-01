@@ -460,6 +460,13 @@
       const rows = Object.keys(grouped).map(s => { const avg = grouped[s].c / grouped[s].q, be = avg * 1.002; return `<div style="padding:6px 0;border-top:1px solid var(--line);font-size:0.85rem;"><b>${s}</b> · Qty: ${grouped[s].q.toFixed(4)} · Weighted Avg: <b>$${fmtPx(avg)}</b> · Net Break-Even (incl. 0.2% fee): <b style="color:var(--gold);">$${fmtPx(be)}</b></div>`; }).join("");
       document.getElementById("multilot_box").innerHTML = `<h3 style="margin:0 0 8px;color:var(--cyan);">🧮 Multi-Lot Average Buy & Break-Even Calculator</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><input id="lot_sym" class="btn" placeholder="Coin (e.g. SOL)" style="width:120px;" /><input id="lot_qty" type="number" step="any" class="btn" placeholder="Quantity" style="width:120px;" /><input id="lot_px" type="number" step="any" class="btn" placeholder="Buy Price ($)" style="width:130px;" /><button class="btn gold" onclick="addLot()">+ Add Lot</button><button class="btn" onclick="state.lots=[];saveSim();">Clear</button></div>${rows || '<div style="color:var(--muted);font-size:0.84rem;">Add multiple buy entries of any coin to compute your exact Weighted Average & Fee-Adjusted Break-Even price.</div>'}`;
     }
+    function setCat(c, el) { catFilter = c; document.querySelectorAll("#cat_filters .pill").forEach(b => b.classList.remove("active")); el.classList.add("active"); renderSetups(); }
+    function setEx(e, el) { exFilter = e; document.querySelectorAll("#ex_filters .pill").forEach(b => b.classList.remove("active")); el.classList.add("active"); renderSetups(); }
+    function setSide(s) { side = s; document.getElementById("side_buy").className = s === "BUY" ? "btn gold" : "btn"; document.getElementById("side_sell").className = s === "SELL" ? "btn gold" : "btn"; }
+    function setOrdPct(p) { document.getElementById("ord_amt").value = Math.max(5, state.wallet * p).toFixed(2); }
+    function saveSim() { localStorage.setItem("acad_sim_state", JSON.stringify(state)); renderAudit(); }
+    function toggleCandleMode() { haMode = !haMode; document.getElementById("ha_btn").textContent = haMode ? "🕯️ Heikin Ashi" : "🕯️ Standard Candles"; loadChart(focusedSetup); }
+
     function toHeikinAshi(bars) {
       const out = [];
       for (let i = 0; i < bars.length; i++) {
