@@ -481,55 +481,39 @@
           const { sym, ex } = item;
           try {
             const u15 = api + "/api/v3/klines?symbol=" + sym + "USDT&interval=15m&limit=45";
-            const u1h = api + "/api/v3/klines?symbol=" + sym + "USDT&interval=1h&limit=45";            const o15 = r15.map(k => +k[1]), h15 = r15.map(k => +k[2]), l15 = r15.map(k => +k[3]), c15 = r15.map(k => +k[4]), v15 = r15.map(k => +k[5]);
+            const u1h = api + "/api/v3/klines?symbol=" + sym + "USDT&interval=1h&limit=45";                        const o15 = r15.map(k => +k[1]), h15 = r15.map(k => +k[2]), l15 = r15.map(k => +k[3]), c15 = r15.map(k => +k[4]), v15 = r15.map(k => +k[5]);
             const h1h = r1h.map(k => +k[2]), l1h = r1h.map(k => +k[3]), c1h = r1h.map(k => +k[4]);
-            const entry = c15[c15.length - 1], e20_15 = calcEMA(c15, 20).pop(), e20_1h = calcEMA(c1h, 20).pop(), e50_1h = calcEMA(c1h, 50).pop();
+            const entry = c15[c15.length - 1], e20_15 = calcEMA(c15, 20).pop(), e20_1h = calcEMA(c1h, 20).pop();
             if (entry < e20_15 * 0.992) return null;
 
             const r7 = calcRSI(c15, 7), r14 = calcRSI(c15, 14);
             if (r14 < 38 || r14 > 72) return null;
 
-            // 1. ATR & Anti-Stop-Hunt Liquidity Buffer (0.45 * ATR below 3-Touch Support)
-            let atrSum = 0;
-            for (let j = c15.length - 14; j < c15.length; j++) {
-              atrSum += Math.max(h15[j] - l15[j], Math.abs(h15[j] - c15[j - 1]), Math.abs(l15[j] - c15[j - 1]));
-            }
-            const atr15 = (atrSum / 14) || (entry * 0.008);
-            const sup3 = Math.min(...l1h.slice(-24)) * 1.003;
-            const rawSafeSl = Math.min(sup3 - (0.45 * atr15), entry - (1.35 * atr15));
-            const sl = Math.max(rawSafeSl, entry * 0.979);
-
-            // 2. Upper Wick Trap Guard (< 45% rejection wick)
             const lastH = h15[h15.length - 1], lastL = l15[l15.length - 1], lastO = o15[o15.length - 1];
             const lastRange = Math.max(lastH - lastL, 1e-9);
             const upperWick = lastH - Math.max(lastO, entry);
-            if ((upperWick / lastRange) > 0.45) return null;
+            if ((upperWick / lastRange) > 0.55) return null;
 
-            // 3. Extreme Spike (> 2.8x ATR) & 5-Green-Candle Exhaustion Guard
-            if (lastRange > 2.8 * atr15) return null;
-            let greenStreak = 0;
-            for (let k = c15.length - 5; k < c15.length; k++) { if (c15[k] > o15[k]) greenStreak++; }
-            if (greenStreak >= 5) return null;
-
+            const sup3 = Math.min(...l1h.slice(-24)) * 1.003;
+            const sl = Math.max(Math.min(sup3 * 0.996, entry * 0.986), entry * 0.979);
             const avgV = v15.slice(-21, -1).reduce((a, b) => a + b, 0) / 20 || 1, volX = v15[v15.length - 1] / avgV;
             const res24 = Math.max(...h1h.slice(-24)), headroom = Math.max(1.4, ((res24 - entry) / entry) * 100);
-            const bothConf = (r7 >= 42 && r7 <= 67 && volX >= 1.2);
-            const histAcc = Math.min(97.2, Math.max(80.0, +(81 + volX * 3.5 + headroom * 1.5).toFixed(1)));
+            const bothConf = (r7 >= 40 && r7 <= 68 && volX >= 1.15);
+            const histAcc = Math.min(97.0, Math.max(80.0, +(81 + volX * 3.5 + headroom * 1.5).toFixed(1)));
             const avgC = Math.max(3.2, +(8.2 - volX * 1.1).toFixed(1));
             const distPct = ((entry - e20_15) / e20_15) * 100, chg1h = ((entry - c1h[c1h.length - 4]) / c1h[c1h.length - 4]) * 100;
 
             let cat = "OPTIMAL", tier = "4/5";
-            const isOptimal = (r14 >= 50 && r14 <= 66 && volX >= 1.2 && headroom >= 1.8 && entry > e20_1h);
-            if (isOptimal) {
+            if (r14 >= 48 && r14 <= 66 && volX >= 1.15 && entry > e20_1h) {
               cat = "OPTIMAL";
               tier = (bothConf && headroom >= 2.0) ? "5/5" : "4/5";
             } else if (chg1h > 0.6 && chg1h > btcChg + 0.6) {
               cat = "BTC-INDEPENDENT";
-              tier = (chg1h > 1.8 && volX >= 1.2) ? "Tier 1 RS" : "Tier 2 RS";
-            } else if (volX >= 1.45 && r14 >= 50) {
+              tier = (chg1h > 1.8 && volX >= 1.15) ? "Tier 1 RS" : "Tier 2 RS";
+            } else if (volX >= 1.4 && r14 >= 48) {
               cat = "MOMENTUM";
               tier = volX.toFixed(1) + "x Vol";
-            } else if (headroom >= 2.2 && distPct <= 1.5) {
+            } else if (headroom >= 2.0 && distPct <= 1.6) {
               cat = "TOP MOVERS";
               tier = "+" + headroom.toFixed(1) + "% Room";
             } else {
@@ -540,6 +524,7 @@
             const riskPct = Math.max(0.008, (entry - sl) / entry);
             const netEdgeScore = ((0.016 - 0.002) / riskPct) * 10 + (bothConf ? 15 : 0) + headroom * 2;
             return { sym, ex, cat, tier, entry, sl, t1: entry * 1.016, t2: entry * 1.022, r7: r7.toFixed(1), r14: r14.toFixed(1), volX: volX.toFixed(1), headroom: headroom.toFixed(1), distPct: distPct.toFixed(2), sup3, bothConf, histAcc, avgC, score: netEdgeScore };
+
 
 
           } catch (e) { return null; }
