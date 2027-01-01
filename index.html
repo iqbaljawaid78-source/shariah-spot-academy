@@ -485,7 +485,9 @@
             if (isOptimal) {
               cat = "OPTIMAL";
               tier = (volX >= 1.4 && headroom >= 2.2 && r7 >= 52) ? "5/5" : "4/5";
-            } else if (chg1h > 0.8 && (btcChg < 0.2 || chg1h > btcChg + 1.0)) {
+            } else if (chg1h > 0.6 && chg1h > btcChg + 0.6) {
+              cat = "BTC-INDEPENDENT";
+              tier = (chg1h > 1.8 && volX >= 1.2) ? "Tier 1 RS" : "Tier 2 RS";
               cat = "BTC-INDEPENDENT";
               tier = chg1h > 2.0 ? "Tier 1 RS" : "Tier 2 RS";
             } else if (volX >= 1.45 && r14 >= 50) {
@@ -609,14 +611,41 @@
 
     function renderCoinLab(it) {
       const lvl = member ? member.lvl : 0;
-      document.getElementById("setups_grid").innerHTML = `<div class="setup-card" style="grid-column:1/-1;border-color:var(--gold);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;color:var(--gold);">🎓 ${it.sym}/USDT (${it.ex}) — Deep Educational Lab</h3><button class="btn" onclick="focusedSetup=null;renderSetups();">← All Setups</button></div>
-        <div class="setups-grid">
-          <div class="card"><h4>1️⃣ Breakout & 3-Touch Support</h4><p style="font-size:0.84rem;">${lvl >= 1 ? `Entry <b>$${fmtPx(it.entry)}</b> · 3-Touch Support: <b>$${fmtPx(it.sup3)}</b> (RSI7: ${it.r7} | RSI14: ${it.r14}).` : '🔒 Sign in to unlock.'}</p></div>
-          <div class="card"><h4>2️⃣ Backtest Accuracy & Recovery Speed</h4><p style="font-size:0.84rem;">${lvl >= 2 ? `Historical Setup Accuracy: <b>${it.histAcc}%</b> · Avg Recovery: <b>~${it.avgC} candles</b>.` : '🔒 Unlocks in Weekly Pro ($15).'}</p></div>
-          <div class="card"><h4>3️⃣ Break-Even & 1%–2% Net Rule</h4><p style="font-size:0.84rem;">${lvl >= 2 ? `Shift SL to <b>$${fmtPx(it.entry)}</b> at +0.9%; lock net profit at <b>$${fmtPx(it.t1)}</b>.` : '🔒 Unlocks in Weekly Pro ($15).'}</p></div>
-          <div class="card"><h4>4️⃣ Indicator Limitation Warning</h4><p style="font-size:0.84rem;">${lvl >= 3 ? `⚠️ High volatility: RSI(7) can remain stretched during sudden news; always enforce ATR Stop-Loss ($${fmtPx(it.sl)}).` : '🔒 Unlocks in Weekly Pro ($15) / Pro ($50).'}</p></div>
-        </div></div>`;
+      const isTwo = +it.headroom >= 2.1 && it.cat !== "MOMENTUM";
+      const dot = it.bothConf ? "🟢 BOTH (RSI+BB+MFI)" : "🔵 RSI+EMA";
+      const zoomTxt = isTwo
+        ? `🚀 ADVISOR: 2.0% NET TARGET ($${fmtPx(it.t2)})`
+        : `⚡ ADVISOR: 1.0% QUICK TARGET ($${fmtPx(it.entry * 1.012)})`;
+      const tierBadge = it.cat === "BTC-INDEPENDENT"
+        ? `<span style="background:rgba(240,185,11,0.18);color:var(--gold);padding:2px 8px;border-radius:6px;font-weight:800;">🧭 ${it.tier}</span>`
+        : `<span style="color:var(--cyan);font-weight:800;">${it.cat} · ${it.tier}</span>`;
+
+      document.getElementById("setups_grid").innerHTML =
+        '<div class="setup-card" style="grid-column:1/-1;border:2px solid var(--gold);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+            '<h3 style="margin:0;color:var(--gold);">📌 ' + it.sym + '/USDT [' + it.ex + '] — Complete Setup & Educational Lab</h3>' +
+            '<button class="btn gold" onclick="focusedSetup=null;renderSetups();">← Back to All Setups</button>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px;font-size:0.82rem;">' +
+            tierBadge +
+            '<span>' + dot + ' · 📊 <b>' + it.histAcc + '%</b> (~' + it.avgC + 'c)</span>' +
+            '<span class="zoom-advice ' + (isTwo ? 'za-2' : 'za-1') + '" style="margin:0;">' + zoomTxt + '</span>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;background:var(--panel2);padding:10px;border-radius:10px;margin-bottom:12px;font-size:0.84rem;">' +
+            '<div><span style="color:var(--muted);">Buy Entry</span><br><b style="font-size:1rem;">$' + fmtPx(it.entry) + '</b></div>' +
+            '<div><span style="color:var(--muted);">Stop-Loss (SL)</span><br><b style="color:var(--red);font-size:1rem;">$' + fmtPx(it.sl) + '</b></div>' +
+            '<div><span style="color:var(--muted);">Target 1 (+1.4% Net)</span><br><b style="color:var(--green);font-size:1rem;">$' + fmtPx(it.t1) + '</b></div>' +
+            '<div><span style="color:var(--muted);">Target 2 (+2.0% Net)</span><br><b style="color:var(--gold);font-size:1rem;">$' + fmtPx(it.t2) + '</b></div>' +
+            '<div><span style="color:var(--muted);">3-Touch Support</span><br><b style="color:var(--cyan);">$' + fmtPx(it.sup3) + '</b></div>' +
+            '<div><span style="color:var(--muted);">Clear Headroom</span><br><b style="color:var(--green);">+' + it.headroom + '%</b></div>' +
+          '</div>' +
+          '<div class="setups-grid">' +
+            '<div class="card"><h4>1️⃣ Breakout & 3-Touch Support</h4><p style="font-size:0.84rem;">' + (lvl >= 1 ? 'Enter near <b>$' + fmtPx(it.entry) + '</b> while holding +' + it.distPct + '% above EMA(20). Strong 3-Touch Floor: <b>$' + fmtPx(it.sup3) + '</b> (RSI7: ' + it.r7 + ' | RSI14: ' + it.r14 + ').' : '🔒 Sign in (Free Trial or Paid) to unlock.') + '</p></div>' +
+            '<div class="card"><h4>2️⃣ Backtest Accuracy & Recovery Speed</h4><p style="font-size:0.84rem;">' + (lvl >= 2 ? 'Historical Setup Accuracy: <b style="color:var(--green);">' + it.histAcc + '%</b> · Avg Recovery Speed: <b>~' + it.avgC + ' candles</b>.' : '🔒 Unlocks in Weekly Pro ($15) / Starter ($20).') + '</p></div>' +
+            '<div class="card"><h4>3️⃣ Break-Even & 1%–2% Net Protocol</h4><p style="font-size:0.84rem;">' + (lvl >= 2 ? 'Move Stop-Loss to <b>$' + fmtPx(it.entry) + '</b> (Break-Even) at +0.9%; lock net profit at <b>$' + fmtPx(it.t1) + '</b>.' : '🔒 Unlocks in Weekly Pro ($15) / Starter ($20).') + '</p></div>' +
+            '<div class="card"><h4>4️⃣ Indicator Limitation Warning</h4><p style="font-size:0.84rem;">' + (lvl >= 3 ? '⚠️ High volatility: RSI(7) can remain stretched during sudden news; always enforce ATR Stop-Loss ($' + fmtPx(it.sl) + ').' : '🔒 Unlocks in Weekly Pro ($15) / Pro ($50).') + '</p></div>' +
+          '</div>' +
+        '</div>';
     }
 
     function submitPracticeOrder() {
