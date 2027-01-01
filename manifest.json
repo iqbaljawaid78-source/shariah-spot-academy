@@ -5,5 +5,13 @@
   "scope": "/",
   "display": "standalone",
   "background_color": "#0b0e11",
-  "theme_color": "#f0b90b"
+  "theme_color": "#f0b90b",
+  "icons": [
+    {
+      "src": "./app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
