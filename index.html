@@ -357,42 +357,123 @@
             '<div class="card"><h4>4️⃣ Indicator Limitation Warning</h4><p style="font-size:0.84rem;">' + (lvl >= 3 ? 'Always enforce ATR Stop-Loss ($' + fmtPx(it.sl) + ') during sudden volatility.' : '🔒 Unlocks in Weekly Pro ($15) / Pro ($50).') + '</p></div>' +
           '</div>' +
         '</div>';
-    }
+    }    function placePracticeOrder() { submitPracticeOrder(); }
     function submitPracticeOrder() {
       const amt = parseFloat(document.getElementById("ord_amt").value) || 0, sym = document.getElementById("sym_sel").value || "BTC";
       const it = allSetups.find(x => x.sym === sym), px = parseFloat(document.getElementById("lim_px").value) || (it ? +it.entry : 0);
-      if (px <= 0) return alert("Wait 2 seconds for chart price to load.");
+      if (px <= 0) return alert("Wait 2 seconds for live chart price to load.");
       if (amt < 5) return alert("Minimum practice order is 5 USDT.");
-      state.holdings = state.holdings || {}; state.orders = state.orders || [];
+      state.holdings = state.holdings || {}; state.orders = state.orders || []; state.closedTrades = state.closedTrades || [];
+
       if (side === "BUY") {
-        if (amt > state.wallet) return alert("Insufficient practice USDT.");
-        const qty = amt / px; state.wallet = +(state.wallet - amt).toFixed(2); state.holdings[sym] = (state.holdings[sym] || 0) + qty;
+        if (amt > state.wallet) return alert("Insufficient practice USDT balance.");
+        const qty = amt / px;
+        const prev = state.holdings[sym] || { qty: 0, avg: 0, reason: "" };
+        const totQty = prev.qty + qty;
+        const newAvg = ((prev.qty * prev.avg) + amt) / totQty;
+        const snapReason = it ? (it.cat + " (" + it.tier + ") · RSI14: " + it.r14 + " · Sup3: $" + fmtPx(it.sup3)) : ("Spot Practice Entry on " + sym + "/USDT @ $" + fmtPx(px));
+        state.wallet = +(state.wallet - amt).toFixed(2);
+        state.holdings[sym] = { qty: totQty, avg: newAvg, reason: snapReason, openedAt: new Date().toLocaleTimeString() };
         state.orders.unshift({ time: new Date().toLocaleTimeString(), side: "BUY", sym, qty: qty.toFixed(4), px: fmtPx(px), amt: amt.toFixed(2) });
-        alert("✅ BUY Executed: " + qty.toFixed(4) + " " + sym + " @ $" + fmtPx(px));
       } else {
-        const held = state.holdings[sym] || 0; if (held <= 0) return alert("No " + sym + " held in practice wallet.");
-        const val = +(held * px).toFixed(2); state.wallet = +(state.wallet + val).toFixed(2); delete state.holdings[sym];
-        state.orders.unshift({ time: new Date().toLocaleTimeString(), side: "SELL", sym, qty: held.toFixed(4), px: fmtPx(px), amt: val.toFixed(2) });
-        alert("✅ SELL Executed: Closed " + sym + " for $" + val + " USDT");
+        const h = state.holdings[sym];
+        const held = h ? (+h.qty || +h || 0) : 0;
+        if (held <= 0) return alert("No " + sym + " held in your practice wallet.");
+        const avgEntry = +h.avg || px;
+        const grossVal = held * px, costVal = held * avgEntry;
+        const netPnl = +(grossVal - costVal - (grossVal + costVal) * 0.001).toFixed(2);
+        const netPct = costVal > 0 ? +((netPnl / costVal) * 100).toFixed(2) : 0;
+        const outcome = netPnl >= 0 ? "TARGET / PROFIT HIT" : "STOP / LOSS EXIT";
+        const postMortem = netPnl >= 0
+          ? "Closed at +" + netPct + "% net profit (after 0.20% exchange fees). Entry thesis (" + (h.reason || "Spot trend") + ") played out cleanly."
+          : "Closed at " + netPct + "% net loss (after 0.20% fees). Entry thesis (" + (h.reason || "Spot trend") + ") met overhead resistance; Stop-Loss protected capital.";
+        state.wallet = +(state.wallet + grossVal * 0.999).toFixed(2);
+        state.closedTrades.unshift({ id: "TR-" + Date.now(), sym, entry: fmtPx(avgEntry), exit: fmtPx(px), netPnl, netPct, outcome, reason: h.reason || "Spot Practice Entry", postMortem });
+        delete state.holdings[sym];
+        state.orders.unshift({ time: new Date().toLocaleTimeString(), side: "SELL", sym, qty: held.toFixed(4), px: fmtPx(px), amt: grossVal.toFixed(2) });
       }
-      saveSim(); document.getElementById("avail_usdt_lbl").textContent = state.wallet.toFixed(2) + " USDT"; renderAudit();
+      localStorage.setItem("acad_sim_state", JSON.stringify(state));
+      const availEl = document.getElementById("avail_usdt_lbl");
+      if (availEl) availEl.textContent = (typeof hideBal !== "undefined" && hideBal) ? "•••• USDT" : state.wallet.toFixed(2) + " USDT";
+      renderAudit();
     }
 
-    function addLot() { const s = document.getElementById("lot_sym").value.trim().toUpperCase(), q = +document.getElementById("lot_qty").value || 0, p = +document.getElementById("lot_px").value || 0; if (!s || q <= 0 || p <= 0) return; state.lots = state.lots || []; state.lots.push({ sym: s, qty: q, px: p }); saveSim(); renderAudit(); }
+    function finishTradeModal(sym) {
+      document.getElementById("sym_sel").value = sym;
+      setSide("SELL");
+      loadChart().then(function() {
+        submitPracticeOrder();
+        const latest = (state.closedTrades || [])[0];
+        if (latest && latest.sym === sym) showTradePostMortem(latest.id);
+      });
+    }
+
+    function showTradePostMortem(trId) {
+      const tr = (state.closedTrades || []).find(function(x) { return x.id === trId; });
+      if (!tr) return;
+      alert("📋 POST-TRADE REVIEW (" + tr.sym + "/USDT)\n\n• Outcome: " + tr.outcome + " (" + (tr.netPnl >= 0 ? "+" : "") + "$" + tr.netPnl + " / " + tr.netPct + "%)\n• Entry Setup Thesis: " + tr.reason + "\n\n• Analysis: " + tr.postMortem);
+    }
+
+    function addLot() {
+      const sym = document.getElementById("lot_sym").value.trim().toUpperCase(), qty = +document.getElementById("lot_qty").value || 0, px = +document.getElementById("lot_px").value || 0;
+      if (!sym || qty <= 0 || px <= 0) return;
+      state.lots = state.lots || []; state.lots.push({ sym, qty, px });
+      localStorage.setItem("acad_sim_state", JSON.stringify(state));
+      renderAudit();
+    }
+
     function renderAudit() {
-      const balTxt = hideBal ? "•••• USDT" : "$" + state.wallet.toFixed(2) + " USDT";
-      const holdList = Object.keys(state.holdings || {}).map(s => "<b>" + s + "</b>: " + (+state.holdings[s]).toFixed(4)).join(" · ") || "None";
-      document.getElementById("audit_box").innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">📊 Practice Wallet: ' + balTxt + '</h3><button class="btn" onclick="hideBal=!hideBal;renderAudit();">' + (hideBal ? '👁️ Show Balances' : '🙈 Hide Balances') + '</button></div><p style="color:var(--muted);font-size:0.86rem;">Open Holdings: ' + holdList + ' · Total Orders: ' + (state.orders || []).length + '</p>';
-      const grouped = {}; (state.lots || []).forEach(l => { grouped[l.sym] = grouped[l.sym] || { q: 0, c: 0 }; grouped[l.sym].q += l.qty; grouped[l.sym].c += l.qty * l.px; });
-      const rows = Object.keys(grouped).map(s => { const avg = grouped[s].c / grouped[s].q; return '<div style="padding:6px 0;border-top:1px solid var(--line);font-size:0.85rem;"><b>' + s + '</b> · Qty: ' + grouped[s].q.toFixed(4) + ' · Weighted Avg: <b>$' + fmtPx(avg) + '</b> · Net Break-Even: <b style="color:var(--gold);">$' + fmtPx(avg * 1.002) + '</b></div>'; }).join("");
-      document.getElementById("multilot_box").innerHTML = '<h3 style="margin:0 0 8px;color:var(--cyan);">🧮 Multi-Lot Average Buy & Break-Even Calculator</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><input id="lot_sym" class="btn" placeholder="Coin (e.g. SOL)" style="width:120px;" /><input id="lot_qty" type="number" step="any" class="btn" placeholder="Quantity" style="width:120px;" /><input id="lot_px" type="number" step="any" class="btn" placeholder="Buy Price ($)" style="width:130px;" /><button class="btn gold" onclick="addLot()">+ Add Lot</button><button class="btn" onclick="state.lots=[];saveSim();renderAudit();">Clear</button></div>' + (rows || '<div style="color:var(--muted);font-size:0.84rem;">Add multiple buy entries to compute Weighted Average & Net Break-Even.</div>');
+      const balTxt = (typeof hideBal !== "undefined" && hideBal) ? "•••• USDT" : "$" + state.wallet.toFixed(2) + " USDT";
+      const hKeys = Object.keys(state.holdings || {});
+      const holdRows = hKeys.map(function(s) {
+        const h = state.holdings[s], q = +h.qty || +h || 0, avg = +h.avg || 0;
+        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:0.8rem;">' +
+          '<span><b>' + s + '/USDT</b> · Qty: ' + q.toFixed(4) + (avg ? ' · Avg: $' + fmtPx(avg) : '') + '</span>' +
+          '<button class="btn gold" style="padding:3px 9px;font-size:0.73rem;" onclick="finishTradeModal(\'' + s + '\')">Finish Trade</button>' +
+        '</div>';
+      }).join("");
+
+      let termPosBox = document.getElementById("term_pos_box");
+      if (!termPosBox) {
+        const execBtn = document.querySelector("#pane-terminal button.btn.gold[onclick*='Order']");
+        if (execBtn && execBtn.parentElement) {
+          termPosBox = document.createElement("div"); termPosBox.id = "term_pos_box"; termPosBox.style.marginTop = "12px";
+          execBtn.parentElement.appendChild(termPosBox);
+        }
+      }
+      if (termPosBox) {
+        termPosBox.innerHTML = '<div style="font-size:0.78rem;font-weight:800;color:var(--gold);margin-bottom:4px;">📋 Open Spot Positions (' + hKeys.length + ')</div>' +
+          (holdRows || '<div style="font-size:0.76rem;color:var(--muted);">No open positions. Click Buy Spot above to start a practice trade.</div>');
+      }
+
+      const closedRows = (state.closedTrades || []).slice(0, 10).map(function(tr) {
+        const clr = tr.netPnl >= 0 ? "var(--green)" : "var(--red)";
+        return '<div style="padding:8px;margin-top:6px;border-radius:8px;background:var(--panel2);border-left:3px solid ' + clr + ';font-size:0.82rem;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<b>' + tr.sym + '/USDT · ' + tr.outcome + ' (' + (tr.netPnl >= 0 ? '+' : '') + '$' + tr.netPnl + ' / ' + tr.netPct + '%)</b>' +
+            '<button class="btn" style="padding:3px 8px;font-size:0.72rem;" onclick="showTradePostMortem(\'' + tr.id + '\')">📋 View Setup Reason</button>' +
+          '</div>' +
+          '<div style="color:var(--muted);font-size:0.76rem;margin-top:4px;">' + tr.postMortem + '</div>' +
+        '</div>';
+      }).join("");
+
+      const auditBox = document.getElementById("audit_box");
+      if (auditBox) {
+        auditBox.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">📊 Practice Wallet: ' + balTxt + '</h3><button class="btn" onclick="hideBal=!hideBal;renderAudit();">' + ((typeof hideBal !== "undefined" && hideBal) ? '👁️ Show Balances' : '🙈 Hide Balances') + '</button></div>' +
+          (holdRows || '<p style="color:var(--muted);font-size:0.84rem;">No active holdings.</p>') +
+          '<h4 style="margin:12px 0 4px;color:var(--cyan);">🧾 Finished Trades &amp; Personal Post-Mortem Log</h4>' +
+          (closedRows || '<div style="color:var(--muted);font-size:0.82rem;">Finish any practice trade to inspect its saved setup thesis.</div>');
+      }
+      const lots = state.lots || [], grouped = {};
+      lots.forEach(function(l) { grouped[l.sym] = grouped[l.sym] || { q: 0, c: 0 }; grouped[l.sym].q += l.qty; grouped[l.sym].c += l.qty * l.px; });
+      const rows = Object.keys(grouped).map(function(s) { const avg = grouped[s].c / grouped[s].q, be = avg * 1.002; return '<div style="padding:6px 0;border-top:1px solid var(--line);font-size:0.85rem;"><b>' + s + '</b> · Qty: ' + grouped[s].q.toFixed(4) + ' · Weighted Avg: <b>$' + fmtPx(avg) + '</b> · Net Break-Even: <b style="color:var(--gold);">$' + fmtPx(be) + '</b></div>'; }).join("");
+      const multiBox = document.getElementById("multilot_box");
+      if (multiBox) {
+        multiBox.innerHTML = '<h3 style="margin:0 0 8px;color:var(--cyan);">🧮 Multi-Lot Average Buy &amp; Break-Even Calculator</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><input id="lot_sym" class="btn" placeholder="Coin (e.g. SOL)" style="width:120px;" /><input id="lot_qty" type="number" step="any" class="btn" placeholder="Quantity" style="width:120px;" /><input id="lot_px" type="number" step="any" class="btn" placeholder="Buy Price ($)" style="width:130px;" /><button class="btn gold" onclick="addLot()">+ Add Lot</button><button class="btn" onclick="state.lots=[];localStorage.setItem(\'acad_sim_state\',JSON.stringify(state));renderAudit();">Clear</button></div>' + (rows || '<div style="color:var(--muted);font-size:0.84rem;">Add multiple buy entries of any coin to compute your exact Weighted Average &amp; Fee-Adjusted Break-Even price.</div>');
+      }
     }
 
-    function load24hTickerAndReviews() {
-      document.getElementById("results_ticker").innerHTML = '<span style="color:var(--green);font-weight:700;">✅ Live Automated Spot Audit Active · Shariah-Screened Multi-Exchange Scanner (Binance · KuCoin · MEXC)</span>';
-      document.getElementById("scoreboard_box").innerHTML = '<h3 style="margin:0 0 6px;color:var(--gold);">🏆 Live Setup Performance & Bearish Guard</h3><p style="font-size:0.86rem;color:var(--muted);">Standard entries automatically pause during BTC downturns; only Tier 1 & Tier 2 relative-strength setups remain active.</p>';
-      document.getElementById("feedback_box").innerHTML = '<h3 style="margin:0 0 6px;color:var(--cyan);">💬 Verified Student Feedback Wall</h3><div style="padding:8px 0;border-top:1px solid var(--line);font-size:0.86rem;">⭐⭐⭐⭐⭐ <b>Bilal M. (Pro):</b> Bearish market lock and 3-Touch Support stopped my emotional trades!</div>';
-    }
     function renderModernPlans() {
       const pg = document.getElementById("plans_grid");
       if (!pg) return;
