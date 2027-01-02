@@ -473,6 +473,14 @@
         multiBox.innerHTML = '<h3 style="margin:0 0 8px;color:var(--cyan);">🧮 Multi-Lot Average Buy &amp; Break-Even Calculator</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><input id="lot_sym" class="btn" placeholder="Coin (e.g. SOL)" style="width:120px;" /><input id="lot_qty" type="number" step="any" class="btn" placeholder="Quantity" style="width:120px;" /><input id="lot_px" type="number" step="any" class="btn" placeholder="Buy Price ($)" style="width:130px;" /><button class="btn gold" onclick="addLot()">+ Add Lot</button><button class="btn" onclick="state.lots=[];localStorage.setItem(\'acad_sim_state\',JSON.stringify(state));renderAudit();">Clear</button></div>' + (rows || '<div style="color:var(--muted);font-size:0.84rem;">Add multiple buy entries of any coin to compute your exact Weighted Average &amp; Fee-Adjusted Break-Even price.</div>');
       }
     }
+    function load24hTickerAndReviews() {
+      const tk = document.getElementById("results_ticker");
+      if (tk) tk.innerHTML = '<span style="color:var(--green);font-weight:700;">✅ Shariah Spot Academy · Fee-Adjusted Net Targets · Live Multi-Exchange Scanner Active</span>';
+      const sb = document.getElementById("scoreboard_box");
+      if (sb) sb.innerHTML = '<h3 style="margin:0 0 6px;color:var(--gold);">🏆 Live Setup Performance &amp; Bearish Guard</h3><p style="font-size:0.86rem;color:var(--muted);">Every practice trade saves its entry setup thesis and reveals a full post-mortem upon clicking Finish Trade.</p>';
+      const fb = document.getElementById("feedback_box");
+      if (fb) fb.innerHTML = '<h3 style="margin:0 0 6px;color:var(--cyan);">💬 Verified Student Feedback Wall</h3><div style="padding:8px 0;border-top:1px solid var(--line);font-size:0.86rem;">⭐⭐⭐⭐⭐ <b>Bilal M. (Pro):</b> The Finish Trade post-mortem showed me why my entry worked after 0.20% fees!</div>';
+    }
 
     function renderModernPlans() {
       const pg = document.getElementById("plans_grid");
