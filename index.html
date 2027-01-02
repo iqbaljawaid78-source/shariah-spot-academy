@@ -36,9 +36,8 @@
     .pill.active { background:var(--gold); color:#0b0e11; border-color:var(--gold); }
     .setups-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:12px; }
     .setup-card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:13px; cursor:pointer; }
-    .zoom-advice { font-size:0.75rem; font-weight:800; padding:4px 8px; border-radius:6px; margin-bottom:7px; }
-    .za-1 { background:rgba(34,211,238,0.14); color:var(--cyan); }
-    .za-2 { background:rgba(14,203,129,0.16); color:var(--green); }
+    @keyframes autoZoomPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+    .zoom-advice { font-size:0.75rem; font-weight:800; padding:5px 8px; border-radius:6px; margin-bottom:7px; display:block; transform-origin:center; animation:autoZoomPulse 2.4s ease-in-out infinite; }
     .pct-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:6px 0 8px; }
     .term-link { text-decoration:underline dotted; color:var(--cyan); cursor:help; }
   </style>
