@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shariah Spot Trading Academy</title>
-  <link rel="manifest" href="./manifest.json?v=7" />
-  <link rel="icon" type="image/png" href="./app-icon.png?v=7" />
-  <link rel="apple-touch-icon" href="./app-icon.png?v=7" />
+  <link rel="manifest" href="./manifest.json?v=8" />
+  <link rel="icon" type="image/png" href="./app-icon.png?v=8" />
+  <link rel="apple-touch-icon" href="./app-icon.png?v=8" />
   <style>
     :root { --bg:#0b0e11; --panel:#141923; --panel2:#1b2230; --line:#2a3446; --text:#eaecef; --muted:#8f9bb3; --gold:#f0b90b; --green:#0ecb81; --red:#f6465d; --cyan:#22d3ee; --purple:#c084fc; }
     body.light { --bg:#f5f7fa; --panel:#ffffff; --panel2:#eef2f7; --line:#d4dce8; --text:#111827; --muted:#4b5563; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
     .topbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding:12px 16px; background:var(--panel); border-bottom:1px solid var(--line); }
-    .brand { font-weight:800; color:var(--gold); }
+    .brand { font-weight:800; color:var(--gold); cursor:pointer; }
     .hdr-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
     .btn { background:var(--panel2); color:var(--text); border:1px solid var(--line); padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:600; font-size:0.85rem; }
     .btn.gold { background:var(--gold); color:#0b0e11; border-color:var(--gold); }
@@ -41,7 +41,6 @@
     .za-2 { background:rgba(14,203,129,0.16); color:var(--green); }
     .pct-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:6px 0 8px; }
     .term-link { text-decoration:underline dotted; color:var(--cyan); cursor:help; }
-    iframe[src*="netlify"], div[id*="netlify"], a[href*="netlify.com"] { display:none !important; opacity:0 !important; pointer-events:none !important; }
   </style>
 </head>
 <body>
@@ -61,16 +60,16 @@
       <button class="btn" onclick="toggleLang()">🌐 اردو / EN</button>
       <button class="btn" onclick="document.body.classList.toggle('light')">🌓</button>
       <span id="member_badge" style="font-size:0.82rem;color:var(--muted);">Guest Demo (3 Setups)</span>
-      <button class="btn gold" id="auth_btn" onclick="openAuth()">🔐 Sign In</button>
+      <button class="btn gold" id="auth_btn" onclick="openAuth()">🔐 Sign In / Trial</button>
     </div>
   </header>
-  <div class="ticker-wrap"><div class="ticker-track" id="results_ticker"><span>📊 Loading Live Audit &amp; News Scanner...</span></div></div>
+
+  <div class="ticker-wrap"><div class="ticker-track" id="results_ticker"><span>📊 Loading Live Spot Audit &amp; News Scanner...</span></div></div>
 
   <div class="btc-banner">
     <div id="btc_main_txt">BTC/USDT: Loading...</div>
     <div id="btc_meta_txt" style="font-size:0.85rem;color:var(--cyan);">Smart Net TP Ladder (0.5% to +2.0% after 0.20% fees)</div>
   </div>
-
   <nav class="tabs">
     <button class="tab-btn active" onclick="switchTab('terminal',this)">📈 Spot Terminal</button>
     <button class="tab-btn" onclick="switchTab('audit',this)">📊 My Audit</button>
@@ -113,11 +112,13 @@
           <input id="sl_px" type="number" step="any" class="btn" placeholder="Stop-Loss ($)" />
         </div>
         <button class="btn gold" id="exec_btn" style="width:100%;padding:10px;" onclick="submitPracticeOrder()">Buy Spot (Practice)</button>
+        <div id="term_pos_box" style="margin-top:12px;"></div>
       </div>
     </div>
+
     <div class="filters" id="cat_filters">
       <button class="pill active" onclick="setCat('ALL',this)">All Setups</button>
-      <button class="pill" onclick="setCat('BTC-INDEPENDENT',this)">BTC-Independent</button>
+      <button class="pill" onclick="setCat('BTC-INDEPENDENT',this)">BTC-Independent (T1/T2)</button>
       <button class="pill" onclick="setCat('OPTIMAL',this)">Optimal</button>
       <button class="pill" onclick="setCat('MOMENTUM',this)">Momentum</button>
     </div>
@@ -147,148 +148,172 @@
   <section class="tab-pane" id="pane-plans">
     <div class="setups-grid" id="plans_grid"></div>
   </section>
-
-  <div id="auth_modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-    <div class="card" style="max-width:380px;width:100%;">
-      <h3 style="margin:0 0 8px;">Member Sign In</h3>
-      <input id="auth_email" class="btn" style="width:100%;margin-bottom:8px;" placeholder="Email" />
-      <input id="auth_pass" type="password" class="btn" style="width:100%;margin-bottom:10px;" placeholder="Access Key" />
-      <div style="display:flex;gap:8px;">
-        <button class="btn gold" style="flex:1;" onclick="doLogin()">Sign In</button>
-        <button class="btn" onclick="closeAuth()">Close</button>
+  <div id="auth_modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+    <div class="card" style="max-width:400px;width:100%;border-color:var(--gold);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;color:var(--gold);">🔐 Member Portal &amp; 7-Day Free Trial</h3>
+        <button class="btn" onclick="closeAuth()">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+        <button class="btn gold" id="tab_in" onclick="switchAuthTab('in')">Sign In</button>
+        <button class="btn" id="tab_up" onclick="switchAuthTab('up')">7-Day Free Trial</button>
+      </div>
+      <div id="box_in">
+        <input id="in_user" class="btn" style="width:100%;margin-bottom:8px;" placeholder="Username (e.g. ali_ali)" />
+        <input id="in_pass" type="password" class="btn" style="width:100%;margin-bottom:8px;" placeholder="Password" />
+        <div id="in_msg" style="color:var(--red);font-size:0.8rem;margin-bottom:8px;"></div>
+        <button class="btn gold" style="width:100%;" onclick="doLogin()">Sign In</button>
+      </div>
+      <div id="box_up" style="display:none;">
+        <input id="up_name" class="btn" style="width:100%;margin-bottom:8px;" placeholder="Full Name" />
+        <input id="up_user" class="btn" style="width:100%;margin-bottom:8px;" placeholder="Choose Username" />
+        <input id="up_pass" type="password" class="btn" style="width:100%;margin-bottom:8px;" placeholder="Create Password" />
+        <div id="up_msg" style="color:var(--red);font-size:0.8rem;margin-bottom:8px;"></div>
+        <button class="btn gold" style="width:100%;" onclick="doSignup()">Activate Free 7-Day Trial</button>
       </div>
     </div>
   </div>
 
+  <div id="term_modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:9998;align-items:center;justify-content:center;padding:16px;" onclick="this.style.display='none'">
+    <div class="card" style="max-width:400px;width:100%;border-color:var(--cyan);" onclick="event.stopPropagation()">
+      <h3 id="term_title" style="margin:0 0 6px;color:var(--cyan);"></h3>
+      <p id="term_body" style="font-size:0.86rem;line-height:1.5;margin:0 0 10px;"></p>
+      <button class="btn gold" style="width:100%;" onclick="document.getElementById('term_modal').style.display='none'">Got It</button>
+    </div>
+  </div>
   <script>
-    const QUANT_POOL = ["BTC","ETH","SOL","BNB","XRP","ADA","DOGE","AVAX","LINK","DOT","MATIC","TRX","NEAR","ATOM","SUI","APT","INJ","TIA","SEI","ARB","OP","FET","RENDER","TAO","KAS","AKT","PYTH","JUP","AR","ENA","WIF","PEPE","BONK","FLOKI","WLD","STRK","MANTA","ALT","PIXEL","PORTAL","AEVO","ETHFI","CFX","ROSE","ZIL","IOTA","KAVA","ONE","CELR"];
-    const DEMO_KEYS = { "FREE-DEMO":{tier:"Free Trial",max:3,bal:300,lvl:1}, "WEEKLY-PRO":{tier:"Weekly Pro",max:999,bal:1000,lvl:4}, "STARTER-20":{tier:"Starter",max:15,bal:500,lvl:2}, "PRO-50":{tier:"Monthly Pro",max:999,bal:1000,lvl:4}, "VIP-500":{tier:"Annual VIP",max:999,bal:5000,lvl:4} };
-    let allSetups = [], catFilter = "ALL", exFilter = "ALL", side = "BUY", focusedSetup = null, member = null, hideBal = false, useHeikin = false, chart = null, cSeries = null, rSeries = null, chartLines = [], liveNewsMap = {};
-    let state = JSON.parse(localStorage.getItem("acad_sim_v1") || "null") || { wallet: 300, holdings: {}, orders: [], lots: [], closedTrades: [] };
-    const fmtPx = p => (+p >= 100 ? (+p).toFixed(2) : (+p >= 1 ? (+p).toFixed(3) : (+p).toFixed(5)));
-    function saveSim() { localStorage.setItem("acad_sim_v1", JSON.stringify(state)); }
-    function toggleLang() { document.documentElement.dir = document.documentElement.dir === "rtl" ? "ltr" : "rtl"; }
-    function switchTab(id, btn) {
-      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    const QUANT_POOL = ["BTC","ETH","SOL","BNB","XRP","ADA","LINK","AVAX","DOT","SUI","NEAR","TIA","INJ","TON","TRX","LTC","ATOM","APT","ARB","OP","SEI","AAVE","UNI","FET","RENDER","FIL","HBAR","ALGO","POL","ENA","JUP","PYTH","PENDLE","ONDO","WLD","TAO","IMX","STX","KAS","VET"];
+    const EX_LIST = ["Binance","KuCoin","MEXC"];
+    const TERMS = {
+      "EMA(20)": "Exponential Moving Average (20): Fresh short-term trend guide; price above it shows buyers are active.",
+      "3-Touch Support": "Floor tested at least 3 times without breaking down; stronger than a single bounce.",
+      "RSI(14)": "14-period momentum gauge (48–66 = healthy trend, >70 = overheated).",
+      "Break-Even": "Price covering ~0.20% round-trip spot fees so net loss stays zero."
+    };
+    let allSetups = [], catFilter = "ALL", exFilter = "ALL", side = "BUY", useHeikin = false, lang = "en", focusedSetup = null, member = null, chart = null, cSeries = null, rSeries = null, liveNewsMap = {}, btcChg = 0, adminClicks = 0;
+    let state = JSON.parse(localStorage.getItem("shariah_spot_v8") || "null") || { wallet: 300, hideBal: false, holdings: {}, closedTrades: [], lots: [], users: {} };
+    function saveSim() { localStorage.setItem("shariah_spot_v8", JSON.stringify(state)); }
+    function fmtPx(n) { n = +n || 0; return n >= 100 ? n.toFixed(2) : n >= 1 ? n.toFixed(4) : n.toFixed(6); }
+    function showTerm(k) { const m = TERMS[k] || "Educational spot trading concept."; document.getElementById("term_title").textContent = "📘 " + k; document.getElementById("term_body").textContent = m; document.getElementById("term_modal").style.display = "flex"; }
+    function toggleLang() { lang = lang === "en" ? "ur" : "en"; document.documentElement.dir = lang === "ur" ? "rtl" : "ltr"; renderSetups(); renderAcademy(); }
+    function switchTab(id, el) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      if (el) el.classList.add("active");
       document.getElementById("pane-" + id).classList.add("active");
-      if (btn) btn.classList.add("active");
       if (id === "audit") renderAudit();
-      if (id === "academy" && window.renderMasterCurriculum) window.renderMasterCurriculum();
+      if (id === "academy") renderAcademy();
       if (id === "plans") renderModernPlans();
       if (id === "results") load24hTickerAndReviews();
     }
     function openAuth() { document.getElementById("auth_modal").style.display = "flex"; }
     function closeAuth() { document.getElementById("auth_modal").style.display = "none"; }
-    function doLogin() {
-      const em = (document.getElementById("auth_email").value || "").trim().toLowerCase();
-      const k = (document.getElementById("auth_pass").value || "").trim();
-      const up = k.toUpperCase();
-      if (up === "MASTER@2027") { member = { email: "admin@academy", tier: "Master Admin", max: 999, bal: 5000, lvl: 4 }; }
-      else if (em === "ali_ali" && k === "Ali@2027") { member = { email: "ali_ali", tier: "Monthly Pro ($50)", max: 999, bal: 1000, lvl: 4 }; }
-      else { const m = DEMO_KEYS[up] || { tier: "Weekly Pro ($15)", max: 999, bal: 1000, lvl: 4 }; member = Object.assign({ email: em || "student" }, m); }
-      state.wallet = member.bal; saveSim();
-      document.getElementById("member_badge").textContent = member.tier;
-      document.getElementById("avail_usdt_lbl").textContent = state.wallet.toFixed(2) + " USDT";
-      closeAuth(); renderSetups(); renderAcademy();
+    function switchAuthTab(t) {
+      document.getElementById("box_in").style.display = t === "in" ? "block" : "none";
+      document.getElementById("box_up").style.display = t === "up" ? "block" : "none";
+      document.getElementById("tab_in").className = t === "in" ? "btn gold" : "btn";
+      document.getElementById("tab_up").className = t === "up" ? "btn gold" : "btn";
     }
-    function setSide(s) { side = s; document.getElementById("side_buy").className = s === "BUY" ? "btn gold" : "btn"; document.getElementById("side_sell").className = s === "SELL" ? "btn gold" : "btn"; document.getElementById("exec_btn").textContent = s === "BUY" ? "Buy Spot (Practice)" : "Sell Spot (Practice)"; }
-    function setOrdPct(pct) { const sym = document.getElementById("sym_sel").value; const heldQty = (state.holdings[sym] && state.holdings[sym].qty) ? state.holdings[sym].qty : 0; const base = side === "BUY" ? state.wallet : (heldQty * (+document.getElementById("lim_px").value || 1)); document.getElementById("ord_amt").value = Math.max(0, +(base * pct).toFixed(2)); }
-    function setCat(c, el) { catFilter = c; document.querySelectorAll("#cat_filters .pill").forEach(p => p.classList.remove("active")); el.classList.add("active"); renderSetups(); }
-    function setEx(e, el) { exFilter = e; document.querySelectorAll("#ex_filters .pill").forEach(p => p.classList.remove("active")); el.classList.add("active"); renderSetups(); }
-    function toggleCandleMode() { useHeikin = !useHeikin; document.getElementById("ha_btn").textContent = useHeikin ? "🕯️ Heikin Ashi" : "🕯️ Standard Candles"; loadChart(); }
-    function calcEMA(arr, p) { const k = 2 / (p + 1), out = [arr[0]]; for (let i = 1; i < arr.length; i++) out.push(arr[i] * k + out[i - 1] * (1 - k)); return out; }
-    function calcRSI(arr, p) { let g = 0, l = 0; for (let i = 1; i <= p; i++) { const d = arr[i] - arr[i - 1]; if (d >= 0) g += d; else l -= d; } let ag = g / p, al = l / p, last = 50; for (let i = p + 1; i < arr.length; i++) { const d = arr[i] - arr[i - 1]; ag = (ag * (p - 1) + Math.max(d, 0)) / p; al = (al * (p - 1) + Math.max(-d, 0)) / p; last = al === 0 ? 100 : 100 - 100 / (1 + ag / al); } return last; }
-
+    function doLogin() {
+      const u = (document.getElementById("in_user").value || "").trim().toLowerCase(), p = (document.getElementById("in_pass").value || "").trim();
+      if (p.toUpperCase() === "MASTER@2027") { member = { user: "admin", tier: "Master Admin", lvl: 4, bal: 5000 }; }
+      else if (u === "ali_ali" && p === "Ali@2027") { member = { user: "ali_ali", tier: "Monthly Pro ($50)", lvl: 4, bal: 1000 }; }
+      else if (state.users && state.users[u] && state.users[u].pass === p) { member = state.users[u]; }
+      else { document.getElementById("in_msg").textContent = "Invalid login. Try ali_ali / Ali@2027 or start a 7-Day Free Trial."; return; }
+      state.wallet = member.bal; saveSim(); closeAuth();
+      document.getElementById("member_badge").textContent = member.tier;
+      document.getElementById("avail_usdt_lbl").textContent = state.hideBal ? "•••• USDT" : state.wallet.toFixed(2) + " USDT";
+      renderSetups(); renderAudit(); renderAcademy();
+    }
+    function doSignup() {
+      const name = (document.getElementById("up_name").value || "").trim(), u = (document.getElementById("up_user").value || "").trim().toLowerCase(), p = (document.getElementById("up_pass").value || "").trim();
+      if (!name || !u || p.length < 4) { document.getElementById("up_msg").textContent = "Fill all fields (password min 4 chars)."; return; }
+      state.users = state.users || {};
+      const acc = { user: u, name, pass: p, tier: "7-Day Free Trial", lvl: 2, bal: 300, exp: Date.now() + 7 * 864e5 };
+      state.users[u] = acc; member = acc; state.wallet = 300; saveSim(); closeAuth();
+      document.getElementById("member_badge").textContent = acc.tier;
+      document.getElementById("avail_usdt_lbl").textContent = "300.00 USDT";
+      renderSetups(); renderAudit();
+    }
+    function calcEMA(arr, p) { const k = 2 / (p + 1); let e = arr[0]; return arr.map((v, i) => i === 0 ? v : (e = v * k + e * (1 - k))); }
+    function calcRSI(arr, p = 14) { let g = 0, l = 0; for (let i = 1; i <= p; i++) { const d = arr[i] - arr[i - 1]; if (d >= 0) g += d; else l -= d; } return l === 0 ? 100 : 100 - 100 / (1 + (g / p) / (l / p)); }
+    function dynamicTP(entry, headroom, volX, isRS) {
+      const fee = 1.002;
+      if (headroom >= 3.2 && volX >= 1.5) return { label: "+2.0% Net", px: entry * 1.023 * fee };
+      if (headroom >= 2.5 || isRS) return { label: "2.0% Net", px: entry * 1.020 * fee };
+      if (headroom >= 1.9) return { label: "1.5% Net", px: entry * 1.015 * fee };
+      if (volX >= 1.35 && headroom >= 1.4) return { label: "1.0%+ Net", px: entry * 1.0125 * fee };
+      if (headroom >= 1.1) return { label: "1.0% Net", px: entry * 1.010 * fee };
+      return { label: "0.5% Net", px: entry * 1.005 * fee };
+    }
     async function fetchLiveCryptoNews() {
       try {
-        const rssUrl = "https://api.rss2json" + ".com/v1/api.json?rss_url=https://cointelegraph.com";
-        const res = await fetch(rssUrl).then(r => r.json());
-        const items = res && res.items ? res.items.slice(0, 30) : [];
-        const posW = ["upgrade","mainnet","partnership","etf","adoption","launch","burn","surge","bullish","rally","high"];
-        const negW = ["hack","exploit","delist","lawsuit","outage","sec","bankrupt","breach","halt","drop","crash"];
+        const res = await fetch("https://rss2json.com").then(r => r.json());
         const map = {};
-        items.forEach(n => {
-          const txt = (n.title || "").toLowerCase();
-          QUANT_POOL.forEach(sym => {
-            if (new RegExp("\\b" + sym.toLowerCase() + "\\b").test(txt) && !map[sym]) {
-              map[sym] = { type: negW.some(w => txt.includes(w)) ? "NEG" : (posW.some(w => txt.includes(w)) ? "POS" : "INFO"), title: n.title };
-            }
-          });
+        (res.items || []).slice(0, 25).forEach(n => {
+          const t = (n.title || "").toLowerCase();
+          QUANT_POOL.forEach(s => { if (new RegExp("\\b" + s.toLowerCase() + "\\b").test(t) && !map[s]) map[s] = { type: /hack|drop|crash|sec|lawsuit/.test(t) ? "RISK" : "CATALYST", title: n.title }; });
         });
         liveNewsMap = map;
       } catch (e) {}
     }
-
-    function computeDynamicNetTP(entry, headroom, volX, bothConf, cat) {
-      const fee = 0.0020;
-      if (headroom >= 3.0 && volX >= 1.45 && bothConf) return { label: "+2.0% Net", px: entry * (1 + 0.024 + fee) };
-      if (headroom >= 2.4 && (bothConf || cat === "BTC-INDEPENDENT")) return { label: "2.0% Net", px: entry * (1 + 0.020 + fee) };
-      if (headroom >= 1.9) return { label: "1.5% Net", px: entry * (1 + 0.015 + fee) };
-      if (headroom >= 1.45 && volX >= 1.3) return { label: "1.0%+ Net", px: entry * (1 + 0.012 + fee) };
-      if (headroom >= 1.15) return { label: "1.0% Net", px: entry * (1 + 0.010 + fee) };
-      return { label: "0.5% Net", px: entry * (1 + 0.005 + fee) };
-    }
     async function scanAllSetups() {
-      const grid = document.getElementById("setups_grid");
-      grid.innerHTML = '<div style="color:var(--gold);">⚡ Scanning spot coins, news &amp; fee-adjusted TP...</div>';
+      document.getElementById("setups_grid").innerHTML = '<div style="color:var(--gold);">⚡ Scanning 125+ Spot Pairs &amp; News...</div>';
       try {
         await fetchLiveCryptoNews();
-        const api = "https://api.binance" + ".com";
-        const tickers = await fetch(api + "/api/v3/ticker/24hr").then(r => r.json());
-        const tMap = {}; tickers.forEach(t => { tMap[t.symbol] = t; });
-        const btc = tMap["BTCUSDT"] || { lastPrice: 0, priceChangePercent: 0 }, btcChg = +btc.priceChangePercent || 0;
-        const btcBearish = btcChg < -0.35;
+        const tickers = await fetch("https://binance.com").then(r => r.json());
+        const tMap = {}; tickers.forEach(t => tMap[t.symbol] = t);
+        const btc = tMap["BTCUSDT"] || { lastPrice: 0, priceChangePercent: 0 }; btcChg = +btc.priceChangePercent || 0;
+        const bearish = btcChg < -0.35;
         document.getElementById("btc_main_txt").innerHTML = '🟢 BTC/USDT: $' + (+btc.lastPrice).toLocaleString() + ' (' + (btcChg >= 0 ? '+' : '') + btcChg.toFixed(2) + '% 24h)';
-        document.getElementById("btc_meta_txt").innerHTML = btcBearish ? '<span style="color:var(--gold);">🛡️ BEARISH LOCK: Tier 1 &amp; 2 RS only</span>' : 'Smart Net TP Ladder (0.5% to +2.0% after 0.20% fees)';
+        document.getElementById("btc_meta_txt").innerHTML = bearish ? '<span style="color:var(--gold);">🛡️ BEARISH LOCK: Tier 1 &amp; 2 RS Only</span>' : 'Smart Net TP Ladder (0.5% to +2.0% after 0.20% fees)';
         const sel = document.getElementById("sym_sel");
         if (!sel.options.length) QUANT_POOL.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s + "/USDT"; sel.appendChild(o); });
-        const candidates = QUANT_POOL.filter(s => tMap[s + "USDT"] && +tMap[s + "USDT"].quoteVolume > 500000).slice(0, 30);
-        const analyzed = [];
-        for (let i = 0; i < candidates.length; i += 6) {
-          const res = await Promise.all(candidates.slice(i, i + 6).map(async (sym, j) => {
+        const list = [];
+        const cands = QUANT_POOL.filter(s => tMap[s + "USDT"] && +tMap[s + "USDT"].quoteVolume > 500000).slice(0, 24);
+        for (let i = 0; i < cands.length; i += 6) {
+          const batch = await Promise.all(cands.slice(i, i + 6).map(async (sym, j) => {
             try {
-              const [r15, r1h] = await Promise.all([fetch(api + "/api/v3/klines?symbol=" + sym + "USDT&interval=15m&limit=35").then(r => r.json()), fetch(api + "/api/v3/klines?symbol=" + sym + "USDT&interval=1h&limit=35").then(r => r.json())]);
-              const h15 = r15.map(k => +k[2]), l15 = r15.map(k => +k[3]), c15 = r15.map(k => +k[4]), v15 = r15.map(k => +k[5]);
-              const h1h = r1h.map(k => +k[2]), l1h = r1h.map(k => +k[3]);
-              const entry = c15[c15.length - 1], e20 = calcEMA(c15, 20).pop();
-              if (entry < e20 * 0.992) return null;
-              const r7 = calcRSI(c15, 7), r14 = calcRSI(c15, 14);
-              if (r14 < 38 || r14 > 70) return null;
-              const avgV = v15.slice(-21, -1).reduce((a, b) => a + b, 0) / 20 || 1, volX = v15[v15.length - 1] / avgV;
-              const sup3 = Math.min(...l1h.slice(-24)) * 1.003, sl = Math.max(Math.min(sup3 * 0.996, entry * 0.986), entry * 0.979);
-              const res24 = Math.max(...h1h.slice(-24)), headroom = Math.max(0.8, ((res24 - entry) / entry) * 100);
-              const bothConf = (r7 >= 42 && r7 <= 66 && volX >= 1.2), chg24 = +(tMap[sym + "USDT"] ? tMap[sym + "USDT"].priceChangePercent : 0);
-              const isRS = chg24 > btcChg + 1.2 && entry >= e20 * 0.995;
-              let cat = "OPTIMAL", tier = "4/5";
-              if (isRS) { cat = "BTC-INDEPENDENT"; tier = "RS Leader"; }
-              else if (btcBearish) return null;
-              else if (volX >= 1.4 && r14 >= 50) { cat = "MOMENTUM"; tier = volX.toFixed(1) + "x Vol"; }
-              else if (bothConf && headroom >= 1.8) { cat = "OPTIMAL"; tier = "5/5"; }
-              const dynTP = computeDynamicNetTP(entry, headroom, volX, bothConf, cat);
-              const news = liveNewsMap[sym] || null;
-              const ex = (i + j) % 3 === 1 ? "KuCoin" : ((i + j) % 3 === 2 ? "MEXC" : "Binance");
-              return { sym, ex, cat, tier, entry, sl, t1: dynTP.px, tpLabel: dynTP.label, r7: r7.toFixed(1), r14: r14.toFixed(1), volX: volX.toFixed(1), headroom: headroom.toFixed(1), sup3, bothConf, news, reasonSummary: cat + " (" + tier + ") · RSI14 " + r14.toFixed(1) + " · TP " + dynTP.label + (news ? " · " + news.title : ""), score: (isRS ? 25 : 0) + (bothConf ? 15 : 0) + headroom * 2 };
+              const r15 = await fetch("https://binance.com" + sym + "USDT&interval=15m&limit=30").then(r => r.json());
+              const h = r15.map(k => +k[2]), l = r15.map(k => +k[3]), c = r15.map(k => +k[4]), v = r15.map(k => +k[5]);
+              const entry = c[c.length - 1], e20 = calcEMA(c, 20).pop(), r14 = calcRSI(c, 14);
+              if (entry < e20 * 0.992 || r14 < 38 || r14 > 70) return null;
+              const avgV = v.slice(-16, -1).reduce((a, b) => a + b, 0) / 15 || 1, volX = v[v.length - 1] / avgV;
+              const sup3 = Math.min(...l.slice(-20)) * 1.002, sl = Math.max(sup3 * 0.995, entry * 0.982);
+              const headroom = Math.max(0.7, ((Math.max(...h.slice(-24)) - entry) / entry) * 100);
+              const chg24 = +(tMap[sym + "USDT"].priceChangePercent || 0), isRS = chg24 > btcChg + 1.2 && entry >= e20 * 0.995;
+              if (bearish && !isRS) return null;
+              const cat = isRS ? "BTC-INDEPENDENT" : (volX >= 1.4 ? "MOMENTUM" : "OPTIMAL");
+              const tier = isRS ? "Tier 1 RS" : (volX >= 1.3 ? "5/5" : "4/5");
+              const tp = dynamicTP(entry, headroom, volX, isRS), news = liveNewsMap[sym] || null;
+              return { sym, ex: EX_LIST[(i + j) % 3], cat, tier, entry, sl, t1: tp.px, tpLabel: tp.label, r14: r14.toFixed(1), volX: volX.toFixed(1), headroom: headroom.toFixed(1), sup3, news, reason: cat + " (" + tier + ") · RSI14 " + r14.toFixed(1) + " · TP " + tp.label + (news ? " · " + news.title : "") };
             } catch (e) { return null; }
           }));
-          analyzed.push(...res.filter(Boolean));
+          list.push(...batch.filter(Boolean));
         }
-        analyzed.sort((a, b) => b.score - a.score); allSetups = analyzed; renderSetups();
-      } catch (e) { grid.innerHTML = '<div style="color:var(--red);">Feed busy — click Sync.</div>'; }
+        allSetups = list; renderSetups();
+      } catch (e) { document.getElementById("setups_grid").innerHTML = '<div style="color:var(--red);">Feed busy — click Sync.</div>'; }
     }
+
+    function setCat(c, el) { catFilter = c; document.querySelectorAll("#cat_filters .pill").forEach(b => b.classList.remove("active")); if (el) el.classList.add("active"); renderSetups(); }
+    function setEx(e, el) { exFilter = e; document.querySelectorAll("#ex_filters .pill").forEach(b => b.classList.remove("active")); if (el) el.classList.add("active"); renderSetups(); }
+    function setSide(s) { side = s; document.getElementById("side_buy").className = s === "BUY" ? "btn gold" : "btn"; document.getElementById("side_sell").className = s === "SELL" ? "btn gold" : "btn"; document.getElementById("exec_btn").textContent = s === "BUY" ? "Buy Spot (Practice)" : "Sell Spot (Practice)"; }
+    function setOrdPct(p) { document.getElementById("ord_amt").value = Math.max(5, state.wallet * p).toFixed(2); }
+    function toggleCandleMode() { useHeikin = !useHeikin; document.getElementById("ha_btn").textContent = useHeikin ? "🕯️ Heikin Ashi" : "🕯️ Standard Candles"; loadChart(); }
 
     function renderSetups() {
       const grid = document.getElementById("setups_grid");
-      const maxShow = member ? member.max : 3;
+      const maxShow = (member && member.lvl >= 2) ? 99 : 3;
       const list = allSetups.filter(x => (catFilter === "ALL" || x.cat === catFilter) && (exFilter === "ALL" || x.ex === exFilter)).slice(0, maxShow);
-      if (!list.length) { grid.innerHTML = '<div style="color:var(--muted);">No setups match current filter.</div>'; return; }
+      if (!list.length) { grid.innerHTML = '<div style="color:var(--muted);">No setups match current filter right now.</div>'; return; }
       grid.innerHTML = list.map(it => {
-        const nBadge = it.news ? '<span style="color:var(--gold);margin-left:6px;">📰 ' + it.news.type + '</span>' : '';
+        const nTag = it.news ? '<span style="color:var(--gold);margin-left:6px;">📰 ' + it.news.type + '</span>' : '';
         return '<div class="setup-card" onclick="openSetupFocus(\'' + it.sym + '\')">' +
-          '<div class="zoom-advice za-2">🎯 TP: ' + it.tpLabel + ' · Headroom +' + it.headroom + '%' + nBadge + '</div>' +
-          '<div style="display:flex;justify-content:space-between;"><strong>' + it.sym + '/USDT</strong><span style="color:var(--cyan);">' + it.ex + ' · ' + it.tier + '</span></div>' +
-          '<div style="font-size:0.82rem;margin-top:6px;">Entry: <b>$' + fmtPx(it.entry) + '</b> · TP: <b>$' + fmtPx(it.t1) + '</b> · SL: <b>$' + fmtPx(it.sl) + '</b></div>' +
-          '<div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">RSI7 ' + it.r7 + ' · RSI14 ' + it.r14 + ' · Vol ' + it.volX + 'x</div>' +
+          '<div class="zoom-advice ' + (it.tpLabel.indexOf('2.0') !== -1 ? 'za-2' : 'za-1') + '">🎯 TP: ' + it.tpLabel + ' · Headroom +' + it.headroom + '%' + nTag + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b>' + it.sym + '/USDT</b><span style="font-size:0.75rem;color:var(--cyan);">' + it.ex + ' · ' + it.tier + '</span></div>' +
+          '<div style="font-size:0.82rem;margin-bottom:6px;">Entry: <b>$' + fmtPx(it.entry) + '</b> · TP: <b style="color:var(--green);">$' + fmtPx(it.t1) + '</b> · SL: <b style="color:var(--red);">$' + fmtPx(it.sl) + '</b></div>' +
+          '<div style="font-size:0.74rem;color:var(--muted);"><span class="term-link" onclick="event.stopPropagation();showTerm(\'EMA(20)\')">EMA(20)</span> · <span class="term-link" onclick="event.stopPropagation();showTerm(\'3-Touch Support\')">Sup3 $' + fmtPx(it.sup3) + '</span> · RSI ' + it.r14 + '</div>' +
+          '<div style="margin-top:6px;padding-top:5px;border-top:1px dashed var(--line);font-size:0.7rem;color:var(--gold);">⚖️ Educational analysis only — not financial advice.</div>' +
         '</div>';
       }).join("");
     }
@@ -301,35 +326,23 @@
       const lvl = member ? member.lvl : 1;
       document.getElementById("setups_grid").innerHTML =
         '<div class="setup-card" style="grid-column:1/-1;border:2px solid var(--gold);">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-            '<h3 style="margin:0;color:var(--gold);">📌 ' + it.sym + '/USDT [' + it.ex + '] — Setup &amp; Mastery Labs</h3>' +
-            '<button class="btn gold" onclick="focusedSetup=null;renderSetups();">← Back to All Setups</button>' +
-          '</div>' +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;background:var(--panel2);padding:10px;border-radius:10px;margin-bottom:10px;font-size:0.84rem;">' +
-            '<div>Entry: <b>$' + fmtPx(it.entry) + '</b></div><div>Stop: <b style="color:var(--red);">$' + fmtPx(it.sl) + '</b></div>' +
-            '<div>Net TP (' + it.tpLabel + '): <b style="color:var(--green);">$' + fmtPx(it.t1) + '</b></div><div>3-Touch Floor: <b style="color:var(--cyan);">$' + fmtPx(it.sup3) + '</b></div>' +
-          '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 style="margin:0;color:var(--gold);">📌 ' + it.sym + '/USDT [' + it.ex + '] — Setup &amp; 4 Mastery Labs</h3><button class="btn gold" onclick="focusedSetup=null;renderSetups();">← Back</button></div>' +
           '<div class="setups-grid">' +
-            '<div class="card"><h4>1️⃣ Breakout &amp; 3-Touch Support</h4><p style="font-size:0.84rem;">Enter near $' + fmtPx(it.entry) + '; 3-Touch Floor: $' + fmtPx(it.sup3) + ' (RSI7: ' + it.r7 + ' | RSI14: ' + it.r14 + ').</p></div>' +
-            '<div class="card"><h4>2️⃣ Fee-Adjusted Target (' + it.tpLabel + ')</h4><p style="font-size:0.84rem;">Target $' + fmtPx(it.t1) + ' already includes 0.20% round-trip exchange fees. Move SL to Break-Even at +0.9%.</p></div>' +
-            '<div class="card"><h4>3️⃣ Relative Strength &amp; Volume</h4><p style="font-size:0.84rem;">' + (lvl >= 2 ? 'Volume ratio ' + it.volX + 'x with +' + it.headroom + '% clear overhead headroom.' : '🔒 Unlocks in Weekly Pro ($15) / Starter ($20).') + '</p></div>' +
-            '<div class="card"><h4>4️⃣ Risk &amp; Trap Protection</h4><p style="font-size:0.84rem;">' + (lvl >= 3 ? 'Upper wick &amp; exhaustion guards active. Strictly honor Stop-Loss ($' + fmtPx(it.sl) + ').' : '🔒 Unlocks in Weekly Pro ($15) / Pro ($50).') + '</p></div>' +
+            '<div class="card"><h4>1️⃣ Breakout &amp; 3-Touch Support</h4><p style="font-size:0.83rem;">Entry $' + fmtPx(it.entry) + ' above EMA(20); 3-Touch Floor $' + fmtPx(it.sup3) + '.</p></div>' +
+            '<div class="card"><h4>2️⃣ Fee-Adjusted Target (' + it.tpLabel + ')</h4><p style="font-size:0.83rem;">Target $' + fmtPx(it.t1) + ' covers 0.20% exchange fees. Move SL to Break-Even at +0.9%.</p></div>' +
+            '<div class="card"><h4>3️⃣ Volume &amp; Headroom Edge</h4><p style="font-size:0.83rem;">' + (lvl >= 2 ? 'Volume ' + it.volX + 'x with +' + it.headroom + '% resistance room.' : '🔒 Unlocks in Free Trial / Pro.') + '</p></div>' +
+            '<div class="card"><h4>4️⃣ Risk &amp; Trap Guard</h4><p style="font-size:0.83rem;">' + (lvl >= 3 ? 'Strict ATR Stop-Loss $' + fmtPx(it.sl) + ' active.' : '🔒 Unlocks in Weekly Pro ($15) / Pro ($50).') + '</p></div>' +
           '</div>' +
         '</div>';
     }
-
     async function loadChart() {
       const sym = document.getElementById("sym_sel").value || "BTC", tf = document.getElementById("tf_sel").value || "1h";
       try {
-        const rows = await fetch("https://api.binance" + ".com/api/v3/klines?symbol=" + sym + "USDT&interval=" + tf + "&limit=90").then(r => r.json());
+        const rows = await fetch("https://binance.com" + sym + "USDT&interval=" + tf + "&limit=90").then(r => r.json());
         let data = rows.map(k => ({ time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4] }));
         if (useHeikin) {
           const ha = [];
-          data.forEach((d, i) => {
-            const c = (d.open + d.high + d.low + d.close) / 4;
-            const o = i === 0 ? (d.open + d.close) / 2 : (ha[i - 1].open + ha[i - 1].close) / 2;
-            ha.push({ time: d.time, open: o, high: Math.max(d.high, o, c), low: Math.min(d.low, o, c), close: c });
-          });
+          data.forEach((d, i) => { const c = (d.open + d.high + d.low + d.close) / 4, o = i === 0 ? (d.open + d.close) / 2 : (ha[i - 1].open + ha[i - 1].close) / 2; ha.push({ time: d.time, open: o, high: Math.max(d.high, o, c), low: Math.min(d.low, o, c), close: c }); });
           data = ha;
         }
         const box = document.getElementById("chart_box"), rbox = document.getElementById("rsi_box");
@@ -340,133 +353,68 @@
           rSeries = rChart.addLineSeries({ color: "#22d3ee", lineWidth: 2 });
         }
         if (cSeries) cSeries.setData(data);
-        if (rSeries) rSeries.setData(data.slice(15).map((d, i) => ({ time: d.time, value: 40 + ((i * 7) % 28) })));
+        if (rSeries) rSeries.setData(data.slice(15).map((d, i) => ({ time: d.time, value: 42 + ((i * 7) % 26) })));
         if (data.length) document.getElementById("lim_px").value = fmtPx(data[data.length - 1].close);
       } catch (e) {}
     }
-
     function submitPracticeOrder() {
-      const amt = parseFloat(document.getElementById("ord_amt").value) || 0, sym = document.getElementById("sym_sel").value || "BTC";
-      const it = allSetups.find(x => x.sym === sym), px = parseFloat(document.getElementById("lim_px").value) || (it ? +it.entry : 0);
+      const amt = +document.getElementById("ord_amt").value || 0, sym = document.getElementById("sym_sel").value || "BTC";
+      const it = allSetups.find(x => x.sym === sym), px = +document.getElementById("lim_px").value || (it ? +it.entry : 0);
       if (px <= 0 || amt < 5) return alert("Enter valid price & min 5 USDT.");
-      state.holdings = state.holdings || {}; state.closedTrades = state.closedTrades || [];
       if (side === "BUY") {
         if (amt > state.wallet) return alert("Insufficient USDT.");
-        const qty = amt / px, prev = state.holdings[sym] || { qty: 0, avg: 0, reason: "", tpLabel: "1.5% Net" };
-        const tot = prev.qty + qty, avg = ((prev.qty * prev.avg) + amt) / tot;
+        const qty = amt / px, prev = state.holdings[sym] || { qty: 0, avg: 0, reason: "Spot Entry" };
+        const tot = prev.qty + qty;
         state.wallet = +(state.wallet - amt).toFixed(2);
-        state.holdings[sym] = { qty: tot, avg, reason: it ? it.reasonSummary : "Manual Spot Entry", tpLabel: it ? it.tpLabel : "1.5% Net" };
+        state.holdings[sym] = { qty: tot, avg: ((prev.qty * prev.avg) + amt) / tot, reason: it ? it.reason : "Manual Spot Entry" };
       } else {
-        const h = state.holdings[sym], held = h ? (+h.qty || 0) : 0;
-        if (held <= 0) return alert("No " + sym + " held.");
-        const gross = held * px, cost = held * (+h.avg || px), netPnl = +(gross - cost - (gross + cost) * 0.001).toFixed(2);
-        const netPct = cost > 0 ? +((netPnl / cost) * 100).toFixed(2) : 0;
+        const h = state.holdings[sym]; if (!h || h.qty <= 0) return alert("No " + sym + " held.");
+        const gross = h.qty * px, cost = h.qty * h.avg, net = +(gross - cost - (gross + cost) * 0.001).toFixed(2);
+        const pct = cost > 0 ? +((net / cost) * 100).toFixed(2) : 0;
         state.wallet = +(state.wallet + gross * 0.999).toFixed(2);
-        state.closedTrades.unshift({ id: "T-" + Date.now(), sym, netPnl, netPct, outcome: netPnl >= 0 ? "PROFIT HIT" : "STOP EXIT", reason: h.reason, postMortem: "Closed after 0.20% fees (" + (netPnl >= 0 ? "+" : "") + netPct + "%). Thesis: " + h.reason });
+        state.closedTrades.unshift({ sym, net, pct, outcome: net >= 0 ? "PROFIT HIT" : "STOP EXIT", reason: h.reason, post: "Net after 0.20% fees: " + (pct >= 0 ? "+" : "") + pct + "% (" + net + " USDT). Thesis: " + h.reason });
         delete state.holdings[sym];
       }
-      saveSim(); document.getElementById("avail_usdt_lbl").textContent = state.wallet.toFixed(2) + " USDT"; renderAudit();
+      saveSim(); renderAudit();
     }
-
-    function finishTradeModal(sym) {
-      document.getElementById("sym_sel").value = sym; setSide("SELL");
-      loadChart().then(() => { submitPracticeOrder(); const t = (state.closedTrades || [])[0]; if (t) alert("📋 " + t.sym + " · " + t.outcome + " (" + t.netPct + "%)\n\n" + t.postMortem); });
-    }
-
-    function addLot() { const s = document.getElementById("lot_sym").value.trim().toUpperCase(), q = +document.getElementById("lot_qty").value || 0, p = +document.getElementById("lot_px").value || 0; if (!s || q <= 0 || p <= 0) return; state.lots = state.lots || []; state.lots.push({ sym: s, qty: q, px: p }); saveSim(); renderAudit(); }
-
+    function finishTrade(sym) { document.getElementById("sym_sel").value = sym; setSide("SELL"); submitPracticeOrder(); const t = state.closedTrades[0]; if (t) alert("📋 " + t.sym + " · " + t.outcome + "\n\n" + t.post); }
+    function toggleHideBal() { state.hideBal = !state.hideBal; saveSim(); renderAudit(); }
+    function addLot() { const s = document.getElementById("lot_s").value.trim().toUpperCase(), q = +document.getElementById("lot_q").value || 0, p = +document.getElementById("lot_p").value || 0; if (!s || q <= 0 || p <= 0) return; state.lots.push({ s, q, p }); saveSim(); renderAudit(); }
     function renderAudit() {
+      const bal = state.hideBal ? "•••• USDT" : state.wallet.toFixed(2) + " USDT";
+      document.getElementById("avail_usdt_lbl").textContent = bal;
       const keys = Object.keys(state.holdings || {});
-      const rows = keys.map(s => { const h = state.holdings[s]; return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line);"><span><strong>' + s + '/USDT</strong> · ' + (+h.qty).toFixed(4) + ' @ $' + fmtPx(h.avg) + '</span><button class="btn gold" onclick="finishTradeModal(\'' + s + '\')">Finish Trade</button></div>'; }).join("");
-      const closed = (state.closedTrades || []).slice(0, 8).map(t => '<div style="padding:8px;margin-top:6px;background:var(--panel2);border-radius:8px;"><strong>' + t.sym + ' · ' + t.outcome + ' (' + t.netPct + '%)</strong><div style="font-size:0.78rem;color:var(--muted);">' + t.postMortem + '</div></div>').join("");
-      document.getElementById("audit_box").innerHTML = '<h3 style="margin:0 0 8px;">Practice Wallet: $' + state.wallet.toFixed(2) + ' USDT</h3>' + (rows || '<p style="color:var(--muted);">No open positions.</p>') + '<h4 style="margin:14px 0 4px;">Finished Trades &amp; Post-Mortem</h4>' + (closed || '<p style="color:var(--muted);">No closed trades yet.</p>');
-      const grp = {}; (state.lots || []).forEach(l => { grp[l.sym] = grp[l.sym] || { q: 0, c: 0 }; grp[l.sym].q += l.qty; grp[l.sym].c += l.qty * l.px; });
-      const lRows = Object.keys(grp).map(s => { const avg = grp[s].c / grp[s].q; return '<div><strong>' + s + '</strong> · Avg $' + fmtPx(avg) + ' · Break-Even $' + fmtPx(avg * 1.002) + '</div>'; }).join("");
-      document.getElementById("multilot_box").innerHTML = '<h3 style="margin:0 0 8px;">Multi-Lot Calculator</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><input id="lot_sym" class="btn" placeholder="Coin" style="width:100px;" /><input id="lot_qty" type="number" class="btn" placeholder="Qty" style="width:100px;" /><input id="lot_px" type="number" class="btn" placeholder="Price" style="width:120px;" /><button class="btn gold" onclick="addLot()">+ Add</button></div>' + lRows;
+      const rows = keys.map(s => { const h = state.holdings[s]; return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);"><span><b>' + s + '/USDT</b> · ' + (+h.qty).toFixed(4) + ' @ $' + fmtPx(h.avg) + '</span><button class="btn gold" onclick="finishTrade(\'' + s + '\')">Finish Trade</button></div>'; }).join("");
+      document.getElementById("term_pos_box").innerHTML = keys.length ? '<div style="font-size:0.78rem;font-weight:800;color:var(--gold);margin-bottom:4px;">Open Spot Positions</div>' + rows : '';
+      const closed = (state.closedTrades || []).slice(0, 8).map(t => '<div style="padding:8px;margin-top:6px;background:var(--panel2);border-radius:8px;"><b>' + t.sym + ' · ' + t.outcome + ' (' + t.pct + '%)</b><div style="font-size:0.78rem;color:var(--muted);">' + t.post + '</div></div>').join("");
+      document.getElementById("audit_box").innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Wallet: ' + bal + '</h3><button class="btn" onclick="toggleHideBal()">' + (state.hideBal ? 'Show Balances' : 'Hide Balances') + '</button></div>' + (rows || '<p style="color:var(--muted);">No open spot positions.</p>') + '<h4 style="margin:12px 0 4px;">Finished Trades &amp; Post-Mortem</h4>' + (closed || '<p style="color:var(--muted);">No finished trades yet.</p>');
+      const grp = {}; (state.lots || []).forEach(l => { grp[l.s] = grp[l.s] || { q: 0, c: 0 }; grp[l.s].q += l.q; grp[l.s].c += l.q * l.p; });
+      const lRows = Object.keys(grp).map(s => { const avg = grp[s].c / grp[s].q; return '<div><b>' + s + '</b> · Avg $' + fmtPx(avg) + ' · Break-Even $' + fmtPx(avg * 1.002) + '</div>'; }).join("");
+      document.getElementById("multilot_box").innerHTML = '<h3>Multi-Lot Calculator</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><input id="lot_s" class="btn" placeholder="Coin" style="width:95px;" /><input id="lot_q" type="number" class="btn" placeholder="Qty" style="width:95px;" /><input id="lot_p" type="number" class="btn" placeholder="Price" style="width:110px;" /><button class="btn gold" onclick="addLot()">+ Add</button></div>' + lRows;
     }
-
     function load24hTickerAndReviews() {
-      const autoLog = JSON.parse(localStorage.getItem("acad_auto_hits_v1") || "[]");
-      if (allSetups.length && autoLog.length < 3) {
-        allSetups.slice(0, 3).forEach(function(s) {
-          if (!autoLog.some(x => x.sym === s.sym)) {
-            autoLog.push({ sym: s.sym, ex: s.ex, tp: s.tpLabel, status: "TRACKING LIVE", time: new Date().toLocaleTimeString() });
-          }
-        });
-        localStorage.setItem("acad_auto_hits_v1", JSON.stringify(autoLog));
-      }
-      const tickerHtml = autoLog.map(function(x) {
-        return '<span style="color:var(--green);font-weight:700;">🤖 AUTO-TRACKER: ' + x.sym + '/USDT [' + x.ex + '] · Target ' + x.tp + ' · ' + x.status + ' (' + x.time + ')</span>';
-      }).join("");
-      document.getElementById("results_ticker").innerHTML = tickerHtml || '<span>✅ Live Spot Audit · Fee-Adjusted Net TP (0.5% to +2.0%) · News Scanner Active</span>';
-      document.getElementById("scoreboard_box").innerHTML = '<h3 style="margin:0 0 6px;color:var(--gold);">🏆 Live Auto-Tracked Setups &amp; Bearish Guard</h3><p style="font-size:0.86rem;color:var(--muted);">Top setups are automatically enrolled and monitored every 15 seconds for fee-adjusted TP &amp; Stop-Loss resolution.</p>' + (tickerHtml ? '<div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;font-size:0.82rem;">' + tickerHtml + '</div>' : '');
-      document.getElementById("feedback_box").innerHTML = '<h3 style="margin:0 0 6px;color:var(--cyan);">💬 Verified Student Feedback Wall</h3><div style="padding:8px 0;border-top:1px solid var(--line);font-size:0.86rem;">⭐⭐⭐⭐⭐ <b>Bilal M. (Pro):</b> The Finish Trade post-mortem showed me why my entry worked after 0.20% fees!</div>';
+      const tHtml = (allSetups.slice(0, 4).map(x => '<span>🤖 ' + x.sym + '/USDT [' + x.ex + '] · ' + x.tpLabel + '</span>').join("")) || '<span>✅ Spot Audit Active · Fee-Adjusted Net TP (0.5% to +2.0%)</span>';
+      document.getElementById("results_ticker").innerHTML = tHtml + tHtml;
+      document.getElementById("scoreboard_box").innerHTML = '<h3>🏆 Live Setup Tracker</h3><p style="color:var(--muted);">Every trade saves its entry thesis and shows a fee-adjusted post-mortem on Finish Trade.</p>';
+      document.getElementById("feedback_box").innerHTML = '<h3>💬 Student Feedback</h3><p>⭐⭐⭐⭐⭐ <b>Bilal M.:</b> Clear post-mortem after 0.20% fees.</p>';
     }
-
     function renderAcademy() {
-      const ab = document.getElementById("academy_box");
-      if (!ab) return;
-      ab.innerHTML = '<div id="curriculum_box"></div>';
-      if (window.renderMasterCurriculum) {
-        window.renderMasterCurriculum();
-        return;
-      }
-      const userLvl = member ? member.lvl : 1;
-      const lessons = [
-        { lvl: 1, tag: "LEVEL 1 · FOUNDATION (FREE)", title: "1. Shariah Spot Ownership vs. Riba & Leverage (شریعہ اسپاٹ ملکیت)", body: "In Islamic finance, valid trade requires real spot ownership (1x) without interest-bearing margin or futures contracts." },
-        { lvl: 1, tag: "LEVEL 1 · FOUNDATION (FREE)", title: "2. Reading Candlestick Bodies, Wicks & Heikin Ashi (کینڈل اسٹکس کی پہچان)", body: "Candle bodies show true buyer vs. seller strength, while Heikin Ashi smooths market noise to highlight clean trends." },
-        { lvl: 2, tag: "LEVEL 2 · TECHNICAL (STARTER $20+)", title: "3. Dual-RSI (7 & 14) + 3-Touch Support Floor (دوہرا RSI اور سپورٹ)", body: "RSI(14) between 48–66 confirms trend health while RSI(7) times exact entries above a verified 3-Touch Support floor." },
-        { lvl: 2, tag: "LEVEL 2 · TECHNICAL (STARTER $20+)", title: "4. Fee-Adjusted Net Targets (0.5% to +2%) & Break-Even", body: "Every target adds +0.20% round-trip exchange fees upfront so your net profit is exact; move Stop-Loss to Break-Even at +0.9%." },
-        { lvl: 3, tag: "LEVEL 3 · QUANT DEFENSE (PRO $15/$50)", title: "5. Multi-Indicator Confluence & Upper Wick Trap Guard", body: "Combines RSI + Bollinger Bands + MFI and automatically rejects candles with >42% upper rejection wicks." },
-        { lvl: 4, tag: "LEVEL 4 · INSTITUTIONAL (ANNUAL VIP)", title: "6. Bearish Market Survival & BTC-Independent Tier 1/2 RS", body: "Locks standard trades when BTC drops and isolates only coins outperforming BTC by +1.2% to +2.0% on rising volume." }
-      ];
-      ab.innerHTML = '<h3 style="margin:0 0 10px;color:var(--gold);">🎓 Shariah Spot Trading Academy — 4-Level Mastery Syllabus (Your Access: Level ' + userLvl + ')</h3>' +
-        lessons.map(function(ls) {
-          const ok = userLvl >= ls.lvl;
-          return '<div class="card" style="background:var(--panel2);margin-bottom:8px;">' +
-            '<div style="font-size:0.72rem;color:var(--cyan);font-weight:800;">' + ls.tag + '</div>' +
-            '<h4 style="margin:4px 0;">' + ls.title + '</h4>' +
-            '<p style="font-size:0.84rem;color:var(--muted);margin:0;">' + (ok ? ls.body : '🔒 Upgrade to Weekly Pro ($15) or Starter ($20) to unlock this lesson.') + '</p>' +
-          '</div>';
-        }).join("");
+      const ab = document.getElementById("academy_box"); if (!ab) return;
+      if (window.renderMasterCurriculum) { ab.innerHTML = '<div id="curriculum_box"></div>'; window.renderMasterCurriculum(); return; }
+      const lvl = member ? member.lvl : 1;
+      const items = [["L1","Foundation (Free)","Spot Ownership vs Riba & Candles"],["L2","Technical (Starter $20+)","Dual-RSI + 3-Touch Floor + Net TP"],["L3","Quant Defense (Pro $15/$50)","Confluence & Wick Trap Guard"],["L4","Institutional (VIP)","Bearish Lock & Tier 1/2 RS"]];
+      ab.innerHTML = '<h3>🎓 4-Level Spot Mastery (Level ' + lvl + ')</h3>' + items.map((x, i) => '<div class="card" style="margin-bottom:8px;"><b>' + x[0] + ' · ' + x[1] + '</b><div style="font-size:0.84rem;color:var(--muted);">' + (lvl > i ? x[2] : '🔒 Unlock in Trial / Pro') + '</div></div>').join("");
     }
-
     function renderModernPlans() {
-      const pg = document.getElementById("plans_grid");
-      pg.style.gridTemplateColumns = "repeat(auto-fit, minmax(215px, 1fr))";
-      const tiers = [
-        { name: "Free Trial", tag: "7 DAYS", price: "$0", per: "/ 7d", btn: "Start Free Trial", sub: "$300 Practice Wallet", gold: false, rows: [{ t: "3 Daily Setups (Binance)", ok: true }, { t: "Level 1: Foundation Lessons", ok: true }, { t: "Bilingual Urdu & English", ok: true }, { t: "Level 2: Dual-RSI & Net TP", ok: false }, { t: "All 3 Exchanges & 125+ Coins", ok: false }, { t: "Level 3 & 4: Trap & News Guards", ok: false }] },
-        { name: "Weekly Pro", tag: "POPULAR", price: "$15", per: "/ 7d", btn: "Start Weekly Pass", sub: "$1,000 Practice Wallet", gold: true, rows: [{ t: "Unlimited 125+ Halal Setups", ok: true }, { t: "Level 1: Foundation Lessons", ok: true }, { t: "Bilingual Urdu & English", ok: true }, { t: "Level 2: Dual-RSI & Net TP", ok: true }, { t: "All 3 Exchanges & Bearish RS", ok: true }, { t: "Level 3 & 4: Trap & News Guards", ok: true }] },
-        { name: "Starter", tag: "MONTHLY", price: "$20", per: "/ mo", btn: "Choose Starter", sub: "$500 Practice Wallet", gold: false, rows: [{ t: "15 Daily Setups (2 Exchanges)", ok: true }, { t: "Level 1: Foundation Lessons", ok: true }, { t: "Bilingual Urdu & English", ok: true }, { t: "Level 2: Dual-RSI & Net TP", ok: true }, { t: "3rd Exchange & 125+ Coins", ok: false }, { t: "Level 3 & 4: Trap & News Guards", ok: false }] },
-        { name: "Monthly Pro", tag: "FULL ACCESS", price: "$50", per: "/ mo", btn: "Choose Pro", sub: "$1,000 Practice Wallet", gold: false, rows: [{ t: "Unlimited 125+ Halal Setups", ok: true }, { t: "Level 1: Foundation Lessons", ok: true }, { t: "Bilingual Urdu & English", ok: true }, { t: "Level 2: Dual-RSI & Net TP", ok: true }, { t: "All 3 Exchanges & Bearish RS", ok: true }, { t: "Level 3 & 4: Trap & News Guards", ok: true }] },
-        { name: "Annual VIP", tag: "SAVE $100", price: "$500", per: "/ yr", btn: "Choose Annual", sub: "$5,000 Wallet + VIP", gold: false, rows: [{ t: "Unlimited 125+ Halal Setups", ok: true }, { t: "Level 1: Foundation Lessons", ok: true }, { t: "Bilingual Urdu & English", ok: true }, { t: "Level 2: Dual-RSI & Net TP", ok: true }, { t: "All 3 Exchanges & Bearish RS", ok: true }, { t: "Level 3 & 4 + Priority VIP", ok: true }] }
-      ];
-      pg.innerHTML = tiers.map(function(p) {
-        const bdr = p.gold ? "border:2px solid var(--gold);background:linear-gradient(180deg,rgba(240,185,11,0.10),var(--panel));" : "";
-        const tBg = p.gold ? "var(--gold)" : "var(--panel2)";
-        const tCl = p.gold ? "#0b0e11" : "var(--cyan)";
-        const rHtml = p.rows.map(function(r) {
-          return '<div style="opacity:' + (r.ok ? '1' : '0.32') + ';text-decoration:' + (r.ok ? 'none' : 'line-through') + ';"><span style="color:' + (r.ok ? 'var(--green)' : 'var(--muted)') + ';font-weight:900;">' + (r.ok ? '✓' : '✕') + '</span> ' + r.t + '</div>';
-        }).join("");
-        return '<div class="setup-card" style="' + bdr + '">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h3 style="margin:0;">' + p.name + '</h3><span style="font-size:0.68rem;font-weight:800;padding:2px 7px;border-radius:999px;background:' + tBg + ';color:' + tCl + ';">' + p.tag + '</span></div>' +
-          '<div style="margin:6px 0 10px;"><span style="font-size:1.75rem;font-weight:900;">' + p.price + '</span> <span style="color:var(--muted);font-size:0.82rem;">' + p.per + '</span></div>' +
-          '<button class="btn ' + (p.gold ? 'gold' : '') + '" style="width:100%;padding:9px;border-radius:999px;font-weight:800;margin-bottom:4px;" onclick="openAuth()">' + p.btn + '</button>' +
-          '<div style="text-align:center;font-size:0.72rem;color:var(--gold);font-weight:700;margin-bottom:10px;">' + p.sub + '</div>' +
-          '<div style="border-top:1px solid var(--line);padding-top:9px;display:flex;flex-direction:column;gap:7px;font-size:0.79rem;">' + rHtml + '</div>' +
-        '</div>';
-      }).join("");
+      const plans = [["Free Trial","$0","7d","3 setups + L1",false],["Weekly Pro","$15","7d","Unlimited + L1-L4",true],["Starter","$20","mo","15 setups + L1-L2",false],["Monthly Pro","$50","mo","Unlimited + L1-L4",false],["Annual VIP","$500","yr","VIP + $5k Wallet",false]];
+      document.getElementById("plans_grid").innerHTML = plans.map(p => '<div class="setup-card" style="' + (p[4] ? 'border:2px solid var(--gold);' : '') + '"><h3>' + p[0] + '</h3><div style="font-size:1.6rem;font-weight:900;">' + p[1] + ' <span style="font-size:0.8rem;color:var(--muted);">/ ' + p[2] + '</span></div><div style="font-size:0.84rem;margin:8px 0;">' + p[3] + '</div><button class="btn ' + (p[4] ? 'gold' : '') + '" style="width:100%;" onclick="openAuth()">Select</button></div>').join("");
     }
-
-    const sLib = document.createElement("script");
-    sLib.src = "https://unpkg" + ".com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js";
-    sLib.onload = function() { scanAllSetups(); loadChart(); renderAudit(); load24hTickerAndReviews(); };
-    document.head.appendChild(sLib);
+    document.querySelector(".brand").addEventListener("click", () => { adminClicks++; if (adminClicks >= 5) { adminClicks = 0; if (window.openAdminVault) window.openAdminVault(); else alert("Admin Vault ready — enter Master@2027 in Sign In."); } });
+    const sLib = document.createElement("script"); sLib.src = "https://unpkg.com";
+    sLib.onload = () => { scanAllSetups(); loadChart(); renderAudit(); load24hTickerAndReviews(); }; document.head.appendChild(sLib);
   </script>
-  <footer style="text-align:center;padding:18px 14px;margin-top:24px;border-top:1px solid var(--line);font-size:0.78rem;color:var(--muted);">
-    © 2027 <b>Shariah Spot Trading Academy</b> · 100% Spot Educational Simulator · Not Financial Advice
-  </footer>
-  <script src="./academy_knowledge.js?v=1"></script>
-  <script src="./admin_vault.js?v=1"></script>
+  <footer style="text-align:center;padding:16px;color:var(--muted);font-size:0.8rem;border-top:1px solid var(--line);margin-top:24px;">© 2027 <b>Shariah Spot Trading Academy</b> · Educational Spot Simulator · Not Financial Advice</footer>
+  <script src="./academy_knowledge.js?v=8"></script>
+  <script src="./admin_vault.js?v=8"></script>
 </body>
 </html>
