@@ -736,11 +736,12 @@
       if (multiBox) {
         multiBox.innerHTML = '<h3 style="margin:0 0 8px;color:var(--cyan);">🧮 Multi-Lot Average Buy & Break-Even Calculator</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><input id="lot_sym" class="btn" placeholder="Coin (e.g. SOL)" style="width:120px;" /><input id="lot_qty" type="number" step="any" class="btn" placeholder="Quantity" style="width:120px;" /><input id="lot_px" type="number" step="any" class="btn" placeholder="Buy Price ($)" style="width:130px;" /><button class="btn gold" onclick="addLot()">+ Add Lot</button><button class="btn" onclick="state.lots=[];localStorage.setItem(\'acad_sim_state\',JSON.stringify(state));renderAudit();">Clear</button></div>' + (rows || '<div style="color:var(--muted);font-size:0.84rem;">Add multiple buy entries of any coin to compute your exact Weighted Average & Fee-Adjusted Break-Even price.</div>');
       }
-    }
-    function renderModernPlans() {
+    }    function renderModernPlans() {
       const pg = document.getElementById("plans_grid");
       if (!pg) return;
-      pg.style.gridTemplateColumns = "repeat(auto-fit, minmax(225px, 1fr))";
+      pg.style.display = "grid";
+      pg.style.gridTemplateColumns = "repeat(auto-fit, minmax(215px, 1fr))";
+      pg.style.gap = "12px";
       const allFeatures = [
         "Top 3 Daily Halal Spot Setups",
         "Lab #1: Breakout & 3-Touch Support",
@@ -778,72 +779,12 @@
         '</div>'
       ).join("");
     }
-    renderModernPlans();
-
-    function setCat(c, el) { catFilter = c; document.querySelectorAll("#cat_filters .pill").forEach(b => b.classList.remove("active")); if (el) el.classList.add("active"); renderSetups(); }
-    function setEx(e, el) { exFilter = e; document.querySelectorAll("#ex_filters .pill").forEach(b => b.classList.remove("active")); if (el) el.classList.add("active"); renderSetups(); }
-    function setSide(s) { side = s; document.getElementById("side_buy").className = s === "BUY" ? "btn gold" : "btn"; document.getElementById("side_sell").className = s === "SELL" ? "btn gold" : "btn"; }
-    function setOrdPct(p) { document.getElementById("ord_amt").value = Math.max(5, state.wallet * p).toFixed(2); }
-    function toggleCandleMode() { haMode = !haMode; document.getElementById("ha_btn").textContent = haMode ? "🕯️ Heikin Ashi" : "🕯️ Standard Candles"; loadChart(focusedSetup); }
-
-    function toHeikinAshi(bars) {
-      const out = [];
-      for (let i = 0; i < bars.length; i++) {
-        const b = bars[i], c = (b.open + b.high + b.low + b.close) / 4;
-        const o = i === 0 ? (b.open + b.close) / 2 : (out[i - 1].open + out[i - 1].close) / 2;
-        out.push({ time: b.time, open: o, high: Math.max(b.high, o, c), low: Math.min(b.low, o, c), close: c });
-      }
-      return out;
-    }
-
-    function calcEMA(arr, p) {
-      const k = 2 / (p + 1);
-      let e = arr[0];
-      return arr.map((v, i) => i === 0 ? v : (e = v * k + e * (1 - k)));
-    }
-
-    function calcRSI(closes, p = 14) {
-      let g = 0, l = 0;
-      for (let i = 1; i <= p; i++) { const d = closes[i] - closes[i - 1]; if (d >= 0) g += d; else l -= d; }
-      let ag = g / p, al = l / p;
-      for (let i = p + 1; i < closes.length; i++) {
-        const d = closes[i] - closes[i - 1];
-        ag = (ag * (p - 1) + (d > 0 ? d : 0)) / p;
-        al = (al * (p - 1) + (d < 0 ? -d : 0)) / p;
-      }
-      return al === 0 ? 100 : 100 - 100 / (1 + ag / al);
-    }
-    async function loadChart(preset = null) {
-      if (!window.LightweightCharts) return;
-      const sym = document.getElementById("sym_sel").value || "BTC", tf = document.getElementById("tf_sel").value || "1h";
-      if (!chart) {
-        const opts = { layout: { background: { color: "transparent" }, textColor: "#8f9bb3" }, grid: { vertLines: { color: "#1e2636" }, horzLines: { color: "#1e2636" } } };
-        chart = LightweightCharts.createChart(document.getElementById("chart_box"), { ...opts, height: 350 });
-        cSeries = chart.addCandlestickSeries({ upColor: "#0ecb81", downColor: "#f6465d", borderVisible: false, wickUpColor: "#0ecb81", wickDownColor: "#f6465d" });
-        e20Series = chart.addLineSeries({ color: "#f0b90b", lineWidth: 2 });
-        e50Series = chart.addLineSeries({ color: "#c084fc", lineWidth: 2 });
-        rsiChart = LightweightCharts.createChart(document.getElementById("rsi_box"), { ...opts, height: 100, timeScale: { visible: false } });
-        rSeries = rsiChart.addLineSeries({ color: "#22d3ee", lineWidth: 2 });
-      }
-      const api = "https://api.binance" + ".com/api/v3/klines";
-      const raw = await fetch(api + "?symbol=" + sym + "USDT&interval=" + tf + "&limit=120").then(r => r.json());
-      const rawBars = raw.map(k => ({ time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4] }));
-      const bars = haMode ? toHeikinAshi(rawBars) : rawBars;
-      const closes = rawBars.map(b => b.close), e20 = calcEMA(closes, 20), e50 = calcEMA(closes, 50);
-      cSeries.setData(bars);
-      e20Series.setData(bars.map((b, i) => ({ time: b.time, value: e20[i] })));
-      e50Series.setData(bars.map((b, i) => ({ time: b.time, value: e50[i] })));
-      const rsiPts = []; for (let i = 15; i < bars.length; i++) rsiPts.push({ time: bars[i].time, value: calcRSI(closes.slice(0, i + 1), 14) });
-      rSeries.setData(rsiPts);
-      const lc = closes[closes.length - 1];
-      document.getElementById("lim_px").value = fmtPx(preset ? preset.entry : lc);
-      document.getElementById("tp_px").value = fmtPx(preset ? preset.t1 : lc * 1.016);
-      document.getElementById("sl_px").value = fmtPx(preset ? preset.sl : lc * 0.986);
-    }
+    function renderPlans() { renderModernPlans(); }
+    function applyLang() { updateAuthHdr(); renderModernPlans(); }
 
     const chartLib = document.createElement("script");
     chartLib.src = "https://unpkg" + ".com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js";
-    chartLib.onload = () => { updateAuthHdr(); applyLang(); load24hTickerAndReviews(); renderAudit(); loadChart(); scanAllSetups(); setInterval(scanAllSetups, 300000); setInterval(checkAutoSimHits, 15000); };
+    chartLib.onload = () => { updateAuthHdr(); renderModernPlans(); load24hTickerAndReviews(); renderAudit(); loadChart(); scanAllSetups(); setInterval(scanAllSetups, 300000); setInterval(checkAutoSimHits, 15000); };
     document.head.appendChild(chartLib);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
   </script>
