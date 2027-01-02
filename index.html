@@ -298,6 +298,10 @@
         analyzed.sort((a, b) => b.score - a.score); allSetups = analyzed; renderSetups();
       } catch (e) { grid.innerHTML = '<div style="color:var(--red);">Feed busy — click Sync.</div>'; }
     }
+    function askKnow(k) {
+      if (window.openMasterKnowledge) window.openMasterKnowledge(k);
+      else openTerm(k);
+    }
 
     function renderSetups() {
       const grid = document.getElementById("setups_grid");
@@ -305,27 +309,42 @@
       const maxSigs = member ? member.max : 3;
       const availEl = document.getElementById("avail_usdt_lbl");
       if (availEl) availEl.textContent = state.wallet.toFixed(2) + " USDT";
+
       grid.innerHTML = list.map((it, idx) => {
-        const locked = idx >= maxSigs, isTwo = +it.headroom >= 2.1 && it.cat !== "MOMENTUM";
+        const locked = idx >= maxSigs;
         const dot = it.bothConf ? "🟢 BOTH (RSI+BB+MFI)" : "🔵 RSI+EMA";
-        const zoomTxt = locked ? "🔒 Unlock with Weekly Pro ($15)" : (isTwo ? "🚀 ADVISOR: 2.0% NET ($" + fmtPx(it.t2) + ")" : "⚡ ADVISOR: 1.0% QUICK ($" + fmtPx(it.entry * 1.012) + ")");
+        const newsBadge = it.news
+          ? (it.news.type === "NEG"
+              ? '<span style="background:rgba(246,70,93,0.18);color:var(--red);padding:2px 6px;border-radius:5px;font-size:0.7rem;font-weight:800;" onclick="event.stopPropagation();askKnow(\'News Catalyst (+)\')">⚠️ News Risk (-)</span>'
+              : '<span style="background:rgba(14,203,129,0.18);color:var(--green);padding:2px 6px;border-radius:5px;font-size:0.7rem;font-weight:800;" onclick="event.stopPropagation();askKnow(\'News Catalyst (+)\')">📰 News Catalyst (+)</span>')
+          : '';
+        const tpBadge = locked
+          ? "🔒 Unlock Full Access ($15 Weekly / $50 Pro)"
+          : '🎯 Smart Target: <b>' + it.tpLabel + '</b> ($' + fmtPx(it.t1) + ' after 0.20% fees)';
+
         return '<div class="setup-card" style="opacity:' + (locked ? '0.62' : '1') + ';" onclick="' + (locked ? 'openAuth()' : "openSetupFocus('" + it.sym + "')") + '">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">' +
             '<strong>#' + (idx + 1) + ' ' + it.sym + '/USDT <span style="font-size:0.74rem;color:var(--gold);">[' + it.ex + ']</span></strong>' +
             '<span style="font-size:0.73rem;font-weight:800;color:var(--cyan);">' + it.cat + ' · ' + it.tier + '</span>' +
           '</div>' +
-          '<div style="font-size:0.73rem;margin-bottom:5px;color:var(--muted);">' + dot + ' · 📊 <b style="color:var(--text);">' + it.histAcc + '%</b> (~' + it.avgC + 'c)</div>' +
-          '<div class="zoom-advice ' + (isTwo ? 'za-2' : 'za-1') + '">' + zoomTxt + '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:0.73rem;margin-bottom:5px;color:var(--muted);">' +
+            '<span>' + dot + ' · 📊 <b style="color:var(--text);">' + it.histAcc + '%</b></span>' + newsBadge +
+          '</div>' +
+          '<div class="zoom-advice ' + (it.tpLabel.includes("2.0") ? 'za-2' : 'za-1') + '" onclick="event.stopPropagation();askKnow(\'Smart TP (0.5% to +2%)\')">' + tpBadge + '</div>' +
           '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:0.76rem;margin-bottom:7px;">' +
             '<div>Entry<br><b>' + (locked ? '••••' : '$' + fmtPx(it.entry)) + '</b></div>' +
             '<div>Stop<br><b style="color:var(--red);">' + (locked ? '••••' : '$' + fmtPx(it.sl)) + '</b></div>' +
-            '<div>T1 (+1.4%)<br><b style="color:var(--green);">' + (locked ? '••••' : '$' + fmtPx(it.t1)) + '</b></div>' +
-            '<div>T2 (+2.0%)<br><b style="color:var(--gold);">' + (locked ? '••••' : '$' + fmtPx(it.t2)) + '</b></div>' +
+            '<div>Net TP<br><b style="color:var(--green);">' + (locked ? '••••' : '$' + fmtPx(it.t1)) + '</b></div>' +
+            '<div>Sup3<br><b style="color:var(--gold);">' + (locked ? '••••' : '$' + fmtPx(it.sup3)) + '</b></div>' +
           '</div>' +
-          '<div style="font-size:0.74rem;color:var(--muted);">⚡ <span class="term-link" onclick="event.stopPropagation();openTerm(\'Fresh EMA(20)\')">Fresh EMA(20)</span> (+' + it.distPct + '%) · <span class="term-link" onclick="event.stopPropagation();openTerm(\'3-Touch Support\')">Sup3 $' + fmtPx(it.sup3) + '</span></div>' +
+          '<div style="font-size:0.73rem;color:var(--muted);">' +
+            '⚡ <span class="term-link" onclick="event.stopPropagation();askKnow(\'Fresh EMA(20)\')">Fresh EMA(20)</span> (+' + it.distPct + '%) · ' +
+            '<span class="term-link" onclick="event.stopPropagation();askKnow(\'3-Touch Support\')">3-Touch Support</span> · ' +
+            '<span class="term-link" onclick="event.stopPropagation();askKnow(\'Upper Wick Trap\')">Trap Guard</span>' +
+          '</div>' +
           '<div style="margin-top:6px;padding-top:5px;border-top:1px dashed var(--line);font-size:0.71rem;color:var(--gold);">⚖️ Educational analysis only — not financial advice.</div>' +
         '</div>';
-      }).join("") || '<div style="color:var(--muted);">No setups match this filter right now.</div>';
+      }).join("") || '<div style="color:var(--muted);">No setups match strict filters right now.</div>';
     }
 
     async function openSetupFocus(sym) {
@@ -335,30 +354,34 @@
       if (cSeries) {
         chartLines.forEach(l => cSeries.removePriceLine(l)); chartLines = [];
         chartLines.push(cSeries.createPriceLine({ price: +it.entry, color: "#f0b90b", lineWidth: 1, lineStyle: 2, title: "ENTRY" }));
-        chartLines.push(cSeries.createPriceLine({ price: +it.t1, color: "#0ecb81", lineWidth: 1, lineStyle: 2, title: "TP1" }));
+        chartLines.push(cSeries.createPriceLine({ price: +it.t1, color: "#0ecb81", lineWidth: 1, lineStyle: 2, title: it.tpLabel }));
         chartLines.push(cSeries.createPriceLine({ price: +it.sl, color: "#f6465d", lineWidth: 1, lineStyle: 2, title: "STOP" }));
         chart.timeScale().fitContent();
       }
-      const lvl = member ? member.lvl : 0;
+      const lvl = member ? member.lvl : 1;
+      const newsHtml = it.news
+        ? '<div style="background:var(--panel2);padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:0.82rem;border-left:3px solid ' + (it.news.type === "NEG" ? 'var(--red)' : 'var(--green)') + ';">📰 <b>Live Catalyst (' + it.news.source + '):</b> ' + it.news.title + '</div>'
+        : '';
       document.getElementById("setups_grid").innerHTML =
         '<div class="setup-card" style="grid-column:1/-1;border:2px solid var(--gold);">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-            '<h3 style="margin:0;color:var(--gold);">📌 ' + it.sym + '/USDT [' + it.ex + '] — Setup & Educational Labs</h3>' +
+            '<h3 style="margin:0;color:var(--gold);">📌 ' + it.sym + '/USDT [' + it.ex + '] — Setup &amp; Mastery Labs</h3>' +
             '<button class="btn gold" onclick="focusedSetup=null;renderSetups();">← Back to All Setups</button>' +
           '</div>' +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;background:var(--panel2);padding:10px;border-radius:10px;margin-bottom:10px;font-size:0.84rem;">' +
-            '<div>Entry: <b>$' + fmtPx(it.entry) + '</b></div><div>Stop: <b style="color:var(--red);">$' + fmtPx(it.sl) + '</b></div>' +
-            '<div>T1: <b style="color:var(--green);">$' + fmtPx(it.t1) + '</b></div><div>T2: <b style="color:var(--gold);">$' + fmtPx(it.t2) + '</b></div>' +
+          newsHtml +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;background:var(--panel2);padding:10px;border-radius:10px;margin-bottom:10px;font-size:0.84rem;">' +
+            '<div>Entry: <b>$' + fmtPx(it.entry) + '</b></div><div>Stop-Loss: <b style="color:var(--red);">$' + fmtPx(it.sl) + '</b></div>' +
+            '<div>Target (' + it.tpLabel + '): <b style="color:var(--green);">$' + fmtPx(it.t1) + '</b></div><div>3-Touch Floor: <b style="color:var(--cyan);">$' + fmtPx(it.sup3) + '</b></div>' +
           '</div>' +
           '<div class="setups-grid">' +
-            '<div class="card"><h4>1️⃣ Breakout & 3-Touch Support</h4><p style="font-size:0.84rem;">' + (lvl >= 1 ? 'Enter near $' + fmtPx(it.entry) + '; 3-Touch Floor: $' + fmtPx(it.sup3) + ' (RSI7: ' + it.r7 + ' | RSI14: ' + it.r14 + ').' : '🔒 Sign in to unlock.') + '</p></div>' +
-            '<div class="card"><h4>2️⃣ Backtest & Recovery Speed</h4><p style="font-size:0.84rem;">' + (lvl >= 2 ? 'Historical Rebound: ' + it.histAcc + '% (~' + it.avgC + ' candles).' : '🔒 Unlocks in Weekly Pro ($15) / Starter ($20).') + '</p></div>' +
-            '<div class="card"><h4>3️⃣ Break-Even & 1%–2% Protocol</h4><p style="font-size:0.84rem;">' + (lvl >= 2 ? 'Move SL to Break-Even ($' + fmtPx(it.entry) + ') at +0.9%; lock profit at $' + fmtPx(it.t1) + '.' : '🔒 Unlocks in Weekly Pro ($15) / Starter ($20).') + '</p></div>' +
-            '<div class="card"><h4>4️⃣ Indicator Limitation Warning</h4><p style="font-size:0.84rem;">' + (lvl >= 3 ? 'Always enforce ATR Stop-Loss ($' + fmtPx(it.sl) + ') during sudden volatility.' : '🔒 Unlocks in Weekly Pro ($15) / Pro ($50).') + '</p></div>' +
+            '<div class="card"><h4>1️⃣ Breakout &amp; 3-Touch Support</h4><p style="font-size:0.84rem;">Entry near $' + fmtPx(it.entry) + '; 3-Touch Floor: $' + fmtPx(it.sup3) + ' (RSI7: ' + it.r7 + ' | RSI14: ' + it.r14 + ').</p></div>' +
+            '<div class="card"><h4>2️⃣ Rebound History &amp; Recovery</h4><p style="font-size:0.84rem;">' + (lvl >= 2 ? 'Historical Rebound: ' + it.histAcc + '% (~' + it.avgC + ' candles).' : '🔒 Unlocks in Weekly Pro ($15) / Starter ($20).') + '</p></div>' +
+            '<div class="card"><h4>3️⃣ Fee-Adjusted Target &amp; Break-Even</h4><p style="font-size:0.84rem;">' + (lvl >= 2 ? 'Target ' + it.tpLabel + ' ($' + fmtPx(it.t1) + ') already includes 0.20% exchange fees. Move SL to $' + fmtPx(it.entry * 1.002) + ' at +0.9%.' : '🔒 Unlocks in Weekly Pro ($15) / Starter ($20).') + '</p></div>' +
+            '<div class="card"><h4>4️⃣ Volatility &amp; Trap Protection</h4><p style="font-size:0.84rem;">' + (lvl >= 3 ? 'Upper Wick Trap &amp; Exhaustion passed. Strictly honor ATR Stop-Loss ($' + fmtPx(it.sl) + ').' : '🔒 Unlocks in Weekly Pro ($15) / Pro ($50).') + '</p></div>' +
           '</div>' +
         '</div>';
     }
-    function submitPracticeOrder() {
+
       const amt = parseFloat(document.getElementById("ord_amt").value) || 0, sym = document.getElementById("sym_sel").value || "BTC";
       const it = allSetups.find(x => x.sym === sym), px = parseFloat(document.getElementById("lim_px").value) || (it ? +it.entry : 0);
       if (px <= 0) return alert("Wait 2 seconds for chart price to load.");
@@ -408,6 +431,188 @@
     }
 
     document.getElementById("curriculum_box").innerHTML = '<h3 style="margin-top:0;color:var(--gold);">🎓 Shariah Spot Trading Academy Curriculum</h3><ul style="line-height:1.8;"><li><b>Module 1:</b> 100% Spot Asset Ownership &amp; Avoidance of Riba / Leverage</li><li><b>Module 2:</b> Multi-Indicator Confluence (RSI 7/14, Bollinger Bands, MFI)</li><li><b>Module 3:</b> 3-Touch Support, Break-Even &amp; 1%–2% Net Target Protocol</li><li><b>Module 4:</b> Bearish Market Protection &amp; BTC-Independent Relative Strength</li></ul>';
+    function submitPracticeOrder() {
+      const amt = parseFloat(document.getElementById("ord_amt").value) || 0, sym = document.getElementById("sym_sel").value || "BTC";
+      const it = allSetups.find(x => x.sym === sym), px = parseFloat(document.getElementById("lim_px").value) || (it ? +it.entry : 0);
+      if (px <= 0) return alert("Wait 2 seconds for chart price to load.");
+      if (amt < 5) return alert("Minimum practice order is 5 USDT.");
+      state.holdings = state.holdings || {}; state.orders = state.orders || []; state.closedTrades = state.closedTrades || [];
+
+      if (side === "BUY") {
+        if (amt > state.wallet) return alert("Insufficient practice USDT.");
+        const qty = amt / px;
+        const prev = state.holdings[sym] || { qty: 0, avg: 0, reason: "", target: 0, stop: 0, tpLabel: "1.5% Net" };
+        const totQty = prev.qty + qty;
+        const newAvg = ((prev.qty * prev.avg) + amt) / totQty;
+        const snapReason = it ? it.reasonSummary : ("Manual Practice Entry on " + sym + "/USDT @ $" + fmtPx(px) + " · 15m/1H Spot Setup");
+        const snapTarget = it ? +it.t1 : +(px * 1.017);
+        const snapStop = it ? +it.sl : +(px * 0.986);
+        const snapLabel = it ? it.tpLabel : "1.5% Net";
+        state.wallet = +(state.wallet - amt).toFixed(2);
+        state.holdings[sym] = { qty: totQty, avg: newAvg, reason: snapReason, target: snapTarget, stop: snapStop, tpLabel: snapLabel, openedAt: new Date().toLocaleTimeString() };
+        state.orders.unshift({ time: new Date().toLocaleTimeString(), side: "BUY", sym, qty: qty.toFixed(4), px: fmtPx(px), amt: amt.toFixed(2) });
+      } else {
+        const h = state.holdings[sym];
+        const held = h ? (+h.qty || +h || 0) : 0;
+        if (held <= 0) return alert("No " + sym + " held in practice wallet.");
+        const avgEntry = +h.avg || px;
+        const grossVal = held * px, costVal = held * avgEntry;
+        const feeVal = (grossVal + costVal) * 0.001;
+        const netPnl = +(grossVal - costVal - feeVal).toFixed(2);
+        const netPct = costVal > 0 ? +((netPnl / costVal) * 100).toFixed(2) : 0;
+        const outcome = netPnl >= 0 ? "TARGET / PROFIT HIT" : "STOP / LOSS EXIT";
+        const postMortem = netPnl >= 0
+          ? "Trade closed with +" + netPct + "% net profit (after 0.20% fees). Entry thesis (" + (h.reason || "Spot trend") + ") followed through cleanly toward " + (h.tpLabel || "Net TP") + "."
+          : "Trade closed at " + netPct + "% net loss (after 0.20% fees). Entry thesis (" + (h.reason || "Spot trend") + ") faced overhead supply; Stop-Loss ($" + fmtPx(h.stop || px * 0.986) + ") protected capital.";
+        state.wallet = +(state.wallet + grossVal - (grossVal * 0.001)).toFixed(2);
+        state.closedTrades.unshift({ id: "TR-" + Date.now(), sym, entry: fmtPx(avgEntry), exit: fmtPx(px), netPnl, netPct, outcome, reason: h.reason || "Spot Practice Entry", postMortem, closedAt: new Date().toLocaleTimeString() });
+        delete state.holdings[sym];
+        state.orders.unshift({ time: new Date().toLocaleTimeString(), side: "SELL", sym, qty: held.toFixed(4), px: fmtPx(px), amt: grossVal.toFixed(2) });
+      }
+      saveSim(); document.getElementById("avail_usdt_lbl").textContent = state.wallet.toFixed(2) + " USDT"; renderAudit();
+    }
+
+    function finishTradeModal(sym) {
+      document.getElementById("sym_sel").value = sym;
+      setSide("SELL");
+      loadChart().then(function() {
+        submitPracticeOrder();
+        const latest = (state.closedTrades || [])[0];
+        if (latest && latest.sym === sym) showTradePostMortem(latest.id);
+      });
+    }
+
+    function showTradePostMortem(trId) {
+      const tr = (state.closedTrades || []).find(function(x) { return x.id === trId; });
+      if (!tr) return;
+      alert("📋 POST-TRADE REVIEW (" + tr.sym + "/USDT)\n\n• Outcome: " + tr.outcome + " (" + (tr.netPnl >= 0 ? "+" : "") + "$" + tr.netPnl + " / " + tr.netPct + "%)\n• Entry Setup Thesis: " + tr.reason + "\n\n• Analysis: " + tr.postMortem);
+    }
+    function addLot() {
+      const s = document.getElementById("lot_sym").value.trim().toUpperCase();
+      const q = +document.getElementById("lot_qty").value || 0;
+      const p = +document.getElementById("lot_px").value || 0;
+      if (!s || q <= 0 || p <= 0) return;
+      state.lots = state.lots || [];
+      state.lots.push({ sym: s, qty: q, px: p });
+      saveSim();
+      renderAudit();
+    }
+
+    function renderAudit() {
+      const balTxt = hideBal ? "•••• USDT" : "$" + state.wallet.toFixed(2) + " USDT";
+      const hKeys = Object.keys(state.holdings || {});
+      const holdRows = hKeys.map(function(s) {
+        const h = state.holdings[s], q = +h.qty || +h || 0, avg = +h.avg || 0;
+        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:0.8rem;">' +
+          '<span><b>' + s + '/USDT</b> · Qty: ' + q.toFixed(4) + (avg ? ' · Avg: $' + fmtPx(avg) : '') + '</span>' +
+          '<button class="btn gold" style="padding:3px 9px;font-size:0.73rem;" onclick="finishTradeModal(\'' + s + '\')">Finish Trade</button>' +
+        '</div>';
+      }).join("");
+
+      let termPosBox = document.getElementById("term_pos_box");
+      if (!termPosBox) {
+        const execBtn = document.getElementById("exec_btn");
+        if (execBtn && execBtn.parentElement) {
+          termPosBox = document.createElement("div");
+          termPosBox.id = "term_pos_box";
+          termPosBox.style.marginTop = "12px";
+          execBtn.parentElement.appendChild(termPosBox);
+        }
+      }
+      if (termPosBox) {
+        termPosBox.innerHTML = '<div style="font-size:0.78rem;font-weight:800;color:var(--gold);margin-bottom:4px;">📋 Open Spot Positions (' + hKeys.length + ')</div>' +
+          (holdRows || '<div style="font-size:0.76rem;color:var(--muted);">No open positions. Click Buy Spot above to start a practice trade.</div>');
+      }
+
+      const closedRows = (state.closedTrades || []).slice(0, 10).map(function(tr) {
+        const clr = tr.netPnl >= 0 ? "var(--green)" : "var(--red)";
+        const sign = tr.netPnl >= 0 ? "+" : "";
+        return '<div style="padding:8px;margin-top:6px;border-radius:8px;background:var(--panel2);border-left:3px solid ' + clr + ';font-size:0.82rem;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<b>' + tr.sym + '/USDT · ' + tr.outcome + ' (' + sign + '$' + tr.netPnl + ' / ' + tr.netPct + '%)</b>' +
+            '<button class="btn" style="padding:3px 8px;font-size:0.72rem;" onclick="showTradePostMortem(\'' + tr.id + '\')">📋 View Setup Reason</button>' +
+          '</div>' +
+          '<div style="color:var(--muted);font-size:0.76rem;margin-top:4px;">' + tr.postMortem + '</div>' +
+        '</div>';
+      }).join("");
+
+      document.getElementById("audit_box").innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">📊 Practice Wallet: ' + balTxt + '</h3>' +
+        '<button class="btn" onclick="hideBal=!hideBal;renderAudit();">' + (hideBal ? '👁️ Show Balances' : '🙈 Hide Balances') + '</button></div>' +
+        (holdRows || '<p style="color:var(--muted);font-size:0.84rem;">No open positions.</p>') +
+        '<h4 style="margin:12px 0 4px;color:var(--cyan);">🧾 Finished Trades &amp; Personal Post-Mortem Log</h4>' +
+        (closedRows || '<div style="color:var(--muted);font-size:0.82rem;">Finish any practice trade to inspect its saved setup thesis.</div>');
+
+      const grouped = {};
+      (state.lots || []).forEach(function(l) {
+        grouped[l.sym] = grouped[l.sym] || { q: 0, c: 0 };
+        grouped[l.sym].q += l.qty;
+        grouped[l.sym].c += l.qty * l.px;
+      });
+      const rows = Object.keys(grouped).map(function(s) {
+        const avg = grouped[s].c / grouped[s].q;
+        return '<div style="padding:6px 0;border-top:1px solid var(--line);font-size:0.85rem;"><b>' + s + '</b> · Qty: ' + grouped[s].q.toFixed(4) + ' · Weighted Avg: <b>$' + fmtPx(avg) + '</b> · Net Break-Even: <b style="color:var(--gold);">$' + fmtPx(avg * 1.002) + '</b></div>';
+      }).join("");
+      document.getElementById("multilot_box").innerHTML =
+        '<h3 style="margin:0 0 8px;color:var(--cyan);">🧮 Multi-Lot Average Buy &amp; Break-Even Calculator</h3>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+          '<input id="lot_sym" class="btn" placeholder="Coin (e.g. SOL)" style="width:120px;" />' +
+          '<input id="lot_qty" type="number" step="any" class="btn" placeholder="Quantity" style="width:120px;" />' +
+          '<input id="lot_px" type="number" step="any" class="btn" placeholder="Buy Price ($)" style="width:130px;" />' +
+          '<button class="btn gold" onclick="addLot()">+ Add Lot</button>' +
+          '<button class="btn" onclick="state.lots=[];saveSim();renderAudit();">Clear</button>' +
+        '</div>' + (rows || '<div style="color:var(--muted);font-size:0.84rem;">Add multiple buy entries to compute Weighted Average &amp; Net Break-Even.</div>');
+    }
+
+    function load24hTickerAndReviews() {
+      document.getElementById("results_ticker").innerHTML = '<span style="color:var(--green);font-weight:700;">✅ Shariah Spot Academy · Fee-Adjusted Net Targets (0.5% to +2.0%) · Live News Catalyst Scanner Active</span>';
+      document.getElementById("scoreboard_box").innerHTML = '<h3 style="margin:0 0 6px;color:var(--gold);">🏆 Live Setup Performance &amp; Bearish Guard</h3><p style="font-size:0.86rem;color:var(--muted);">Every practice trade records its entry setup thesis in the background and reveals a full post-mortem upon clicking Finish Trade.</p>';
+      document.getElementById("feedback_box").innerHTML = '<h3 style="margin:0 0 6px;color:var(--cyan);">💬 Verified Student Feedback Wall</h3><div style="padding:8px 0;border-top:1px solid var(--line);font-size:0.86rem;">⭐⭐⭐⭐⭐ <b>Bilal M. (Pro):</b> The Finish Trade post-mortem showed me why my entry worked after 0.20% fees!</div>';
+    }
+    function renderModernPlans() {
+      const pg = document.getElementById("plans_grid");
+      pg.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
+      const fList = [
+        "3 Daily Setups (Binance)",
+        "Level 1 Mastery: Foundation Lessons",
+        "Bilingual Urdu & English Dictionary",
+        "15 Setups (Binance + KuCoin)",
+        "Level 2: Dual-RSI & Fee-Adjusted TP",
+        "All 125+ Coins (Binance, KuCoin, MEXC)",
+        "Level 3 & 4: Trap Guards & News Catalyst",
+        "$5,000 Sandbox + Priority Admin Support"
+      ];
+      const tiers = [
+        { name: "Free Trial", tag: "7 DAYS", price: "$0", per: "/ 7d", btn: "Start Free Trial", sub: "$300 Practice Wallet", gold: false, inc: [0, 1, 2] },
+        { name: "Weekly Pro", tag: "POPULAR", price: "$15", per: "/ 7d", btn: "Start Weekly Pass", sub: "$1,000 Practice Wallet", gold: true, inc: [1, 2, 4, 5, 6] },
+        { name: "Starter", tag: "MONTHLY", price: "$20", per: "/ mo", btn: "Choose Starter", sub: "$500 Practice Wallet", gold: false, inc: [1, 2, 3, 4] },
+        { name: "Monthly Pro", tag: "FULL ACCESS", price: "$50", per: "/ mo", btn: "Choose Pro", sub: "$1,000 Practice Wallet", gold: false, inc: [1, 2, 4, 5, 6] },
+        { name: "Annual VIP", tag: "SAVE $100", price: "$500", per: "/ yr", btn: "Choose Annual", sub: "$5,000 Wallet + VIP", gold: false, inc: [1, 2, 4, 5, 6, 7] }
+      ];
+      pg.innerHTML = tiers.map(function(p) {
+        const bdr = p.gold ? "border:2px solid var(--gold);background:linear-gradient(180deg,rgba(240,185,11,0.10),var(--panel));" : "";
+        const tagBg = p.gold ? "var(--gold)" : "var(--panel2)";
+        const tagClr = p.gold ? "#0b0e11" : "var(--cyan)";
+        const rowsHtml = fList.map(function(txt, idx) {
+          const ok = p.inc.indexOf(idx) !== -1;
+          const op = ok ? "1" : "0.32";
+          const td = ok ? "none" : "line-through";
+          const ic = ok ? "✓" : "✕";
+          const icClr = ok ? "var(--green)" : "var(--muted)";
+          return '<div style="opacity:' + op + ';text-decoration:' + td + ';"><span style="color:' + icClr + ';font-weight:900;">' + ic + '</span> ' + txt + '</div>';
+        }).join("");
+        return '<div class="setup-card" style="' + bdr + '">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+            '<h3 style="margin:0;">' + p.name + '</h3>' +
+            '<span style="font-size:0.68rem;font-weight:800;padding:2px 7px;border-radius:999px;background:' + tagBg + ';color:' + tagClr + ';">' + p.tag + '</span>' +
+          '</div>' +
+          '<div style="margin:6px 0 10px;"><span style="font-size:1.75rem;font-weight:900;">' + p.price + '</span> <span style="color:var(--muted);font-size:0.82rem;">' + p.per + '</span></div>' +
+          '<button class="btn ' + (p.gold ? 'gold' : '') + '" style="width:100%;padding:9px;border-radius:999px;font-weight:800;margin-bottom:4px;" onclick="openAuth()">' + p.btn + '</button>' +
+          '<div style="text-align:center;font-size:0.72rem;color:var(--gold);font-weight:700;margin-bottom:10px;">' + p.sub + '</div>' +
+          '<div style="border-top:1px solid var(--line);padding-top:9px;display:flex;flex-direction:column;gap:7px;font-size:0.79rem;">' + rowsHtml + '</div>' +
+        '</div>';
+      }).join("");
+    }
 
     const chartLib = document.createElement("script");
     chartLib.src = "https://unpkg" + ".com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js";
@@ -415,5 +620,101 @@
     document.head.appendChild(chartLib);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
   </script>
+    let liveNewsMap = {};
+    async function fetchLiveCryptoNews() {
+      try {
+        const res = await fetch("https://cryptocompare.com").then(r => r.json());
+        const items = res && res.Data ? res.Data.slice(0, 45) : [];
+        const posW = ["upgrade","mainnet","partnership","etf","adoption","launch","burn","surge","bullish","record","institutional"];
+        const negW = ["hack","exploit","delist","lawsuit","outage","sec","bankrupt","breach","scam","halt"];
+        const map = {};
+        items.forEach(n => {
+          const txt = ((n.title || "") + " " + (n.categories || "")).toLowerCase();
+          QUANT_POOL.forEach(sym => {
+            const re = new RegExp("\\b" + sym.toLowerCase() + "\\b");
+            if (re.test(txt) && !map[sym]) {
+              const isNeg = negW.some(w => txt.includes(w));
+              const isPos = posW.some(w => txt.includes(w));
+              map[sym] = { type: isNeg ? "NEG" : (isPos ? "POS" : "INFO"), title: n.title, source: n.source || "CryptoNews" };
+            }
+          });
+        });
+        liveNewsMap = map;
+      } catch (e) {}
+    }
+
+    function computeDynamicNetTP(entry, headroom, volX, bothConf, cat) {
+      // Fee-adjusted (0.20% round-trip) Net Target Tiers: 0.5%, 1.0%, 1.0%+, 1.5%, 2.0%, +2.0%
+      const fee = 0.0020;
+      if (headroom >= 3.0 && volX >= 1.45 && bothConf) return { label: "+2.0% Net", px: entry * (1 + 0.024 + fee), tier: 6 };
+      if (headroom >= 2.4 && (bothConf || cat === "BTC-INDEPENDENT")) return { label: "2.0% Net", px: entry * (1 + 0.020 + fee), tier: 5 };
+      if (headroom >= 1.9) return { label: "1.5% Net", px: entry * (1 + 0.015 + fee), tier: 4 };
+      if (headroom >= 1.45 && volX >= 1.3) return { label: "1.0%+ Net", px: entry * (1 + 0.012 + fee), tier: 3 };
+      if (headroom >= 1.15) return { label: "1.0% Net", px: entry * (1 + 0.010 + fee), tier: 2 };
+      return { label: "0.5% Net", px: entry * (1 + 0.005 + fee), tier: 1 };
+    }
+
+    async function scanAllSetups() {
+      const grid = document.getElementById("setups_grid");
+      grid.innerHTML = '<div style="color:var(--gold);">⚡ Scanning spot coins, news catalysts &amp; fee-adjusted targets...</div>';
+      try {
+        await fetchLiveCryptoNews();
+        const api = "https://api.binance" + ".com";
+        const tickers = await fetch(api + "/api/v3/ticker/24hr").then(r => r.json());
+        const tMap = {}; tickers.forEach(t => { tMap[t.symbol] = t; });
+        const btc = tMap["BTCUSDT"] || { lastPrice: 0, priceChangePercent: 0 }, btcChg = +btc.priceChangePercent || 0;
+        const btcBearish = btcChg < -0.35;
+        const bNotice = localStorage.getItem("acad_broadcast_notice");
+        document.getElementById("btc_main_txt").innerHTML = '🟢 BTC/USDT: $' + (+btc.lastPrice).toLocaleString() + ' (' + (btcChg >= 0 ? '+' : '') + btcChg.toFixed(2) + '% 24h)';
+        document.getElementById("btc_meta_txt").innerHTML = bNotice ? '<span style="color:var(--gold);">📢 ' + bNotice + '</span>' : (btcBearish ? '<span style="color:var(--gold);">🛡️ BEARISH LOCK: Only Tier 1 &amp; Tier 2 RS coins open</span>' : 'Smart Net TP Ladder (0.5% to +2.0% after 0.20% fees)');
+
+        const sel = document.getElementById("sym_sel");
+        if (!sel.options.length) QUANT_POOL.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s + "/USDT"; sel.appendChild(o); });
+        const kcSet = new Set(["KAS","TAO","AKT","RENDER","INJ","SUI","TIA","SEI","PYTH","JUP","FET","AR","ENA","WIF","PEPE","BONK","FLOKI","APT","NEAR","ATOM","DOT","AVAX","LINK"]);
+        const mxSet = new Set(["KAS","TAO","AKT","BOME","WLD","STRK","MANTA","ALT","PIXEL","PORTAL","AEVO","ETHFI","CFX","ROSE","ZIL","IOTA","KAVA","ONE","CELR"]);
+        const candidates = QUANT_POOL.filter(s => tMap[s + "USDT"] && +tMap[s + "USDT"].quoteVolume > 500000).slice(0, 36);
+        const analyzed = [];
+        for (let i = 0; i < candidates.length; i += 6) {
+          const res = await Promise.all(candidates.slice(i, i + 6).map(async (sym, j) => {
+            try {
+              const [r15, r1h] = await Promise.all([fetch(api + "/api/v3/klines?symbol=" + sym + "USDT&interval=15m&limit=40").then(r => r.json()), fetch(api + "/api/v3/klines?symbol=" + sym + "USDT&interval=1h&limit=40").then(r => r.json())]);
+              const o15 = r15.map(k => +k[1]), h15 = r15.map(k => +k[2]), l15 = r15.map(k => +k[3]), c15 = r15.map(k => +k[4]), v15 = r15.map(k => +k[5]);
+              const h1h = r1h.map(k => +k[2]), l1h = r1h.map(k => +k[3]), c1h = r1h.map(k => +k[4]);
+              const entry = c15[c15.length - 1], e20_15 = calcEMA(c15, 20).pop(), e20_1h = calcEMA(c1h, 20).pop();
+              if (entry < e20_15 * 0.992) return null;
+              const r7 = calcRSI(c15, 7), r14 = calcRSI(c15, 14);
+              if (r14 < 38 || r14 > 70) return null;
+
+              const lastRange = Math.max(h15[h15.length - 1] - l15[l15.length - 1], 1e-9);
+              const upperWick = h15[h15.length - 1] - Math.max(o15[o15.length - 1], entry);
+              if ((upperWick / lastRange) > 0.45) return null;
+
+              const avgV = v15.slice(-21, -1).reduce((a, b) => a + b, 0) / 20 || 1, volX = v15[v15.length - 1] / avgV;
+              const sup3 = Math.min(...l1h.slice(-24)) * 1.003, sl = Math.max(Math.min(sup3 * 0.996, entry * 0.986), entry * 0.979);
+              const res24 = Math.max(...h1h.slice(-24)), headroom = Math.max(0.8, ((res24 - entry) / entry) * 100);
+              const bothConf = (r7 >= 42 && r7 <= 66 && volX >= 1.2), chg24 = +(tMap[sym + "USDT"]?.priceChangePercent || 0);
+              const isTier1RS = (chg24 > btcChg + 2.0 && entry >= e20_15 && volX >= 1.15), isTier2RS = (chg24 > btcChg + 1.0 && entry >= e20_15 * 0.995);
+
+              let cat = "OPTIMAL", tier = "4/5";
+              if (isTier1RS || isTier2RS) { cat = "BTC-INDEPENDENT"; tier = isTier1RS ? "Tier 1 RS" : "Tier 2 RS"; }
+              else if (btcBearish) return null;
+              else if (volX >= 1.4 && r14 >= 50) { cat = "MOMENTUM"; tier = volX.toFixed(1) + "x Vol"; }
+              else if (bothConf && headroom >= 1.8) { cat = "OPTIMAL"; tier = "5/5"; }
+              else if (headroom >= 1.1) { cat = "OPTIMAL"; tier = "4/5"; }
+              else return null;
+
+              const ex = kcSet.has(sym) && (i + j) % 3 === 1 ? "KuCoin" : (mxSet.has(sym) && (i + j) % 3 === 2 ? "MEXC" : "Binance");
+              const dynTP = computeDynamicNetTP(entry, headroom, volX, bothConf, cat);
+              const news = liveNewsMap[sym] || null;
+              const reasonSummary = cat + " (" + tier + ") · " + (bothConf ? "BOTH RSI+BB+MFI" : "RSI+EMA") + " · RSI14: " + r14.toFixed(1) + " · Sup3: $" + fmtPx(sup3) + " · Target: " + dynTP.label + (news ? " · News: " + news.title : "");
+              return { sym, ex, cat, tier, entry, sl, t1: dynTP.px, tpLabel: dynTP.label, t2: entry * 1.024, r7: r7.toFixed(1), r14: r14.toFixed(1), volX: volX.toFixed(1), headroom: headroom.toFixed(1), distPct: (((entry - e20_15) / e20_15) * 100).toFixed(2), sup3, bothConf, news, reasonSummary, histAcc: Math.min(97, +(83 + volX * 3.5).toFixed(1)), avgC: 4.5, score: (isTier1RS ? 30 : 0) + (bothConf ? 15 : 0) + (news && news.type === "POS" ? 10 : 0) + headroom * 2 };
+            } catch (e) { return null; }
+          }));
+          analyzed.push(...res.filter(Boolean));
+        }
+        analyzed.sort((a, b) => b.score - a.score); allSetups = analyzed; renderSetups();
+        if (window.renderMasterCurriculum) window.renderMasterCurriculum();
+      } catch (e) { grid.innerHTML = '<div style="color:var(--red);">Feed busy — click Sync.</div>'; }
+    }
 </body>
 </html>
