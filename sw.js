@@ -1,5 +1,5 @@
-const CACHE_NAME = 'shariah-spot-v6';
-const ASSETS = ['./', './index.html', './manifest.json', './app-icon.png'];
+const CACHE_NAME = 'shariah-spot-v7';
+const ASSETS = ['./', './index.html', './manifest.json', './app-icon.png', './academy_knowledge.js', './admin_vault.js'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -14,6 +14,6 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.url.includes('binance') || e.request.url.includes('google')) return;
+  if (!e.request.url.startsWith(self.location.origin)) return;
   e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
 });
