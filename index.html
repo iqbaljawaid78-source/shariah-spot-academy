@@ -199,14 +199,14 @@
 
     async function fetchLiveCryptoNews() {
       try {
-     const newsUrl = "https://min-api.cryptocompare" + ".com/data/v2/news/?lang=EN";
-     const res = await fetch(newsUrl).then(r => r.json());
-        const items = res && res.Data ? res.Data.slice(0, 40) : [];
-        const posW = ["upgrade","mainnet","partnership","etf","adoption","launch","burn","surge","bullish"];
-        const negW = ["hack","exploit","delist","lawsuit","outage","sec","bankrupt","breach","halt"];
+        const rssUrl = "https://api.rss2json" + ".com/v1/api.json?rss_url=https://cointelegraph.com";
+        const res = await fetch(rssUrl).then(r => r.json());
+        const items = res && res.items ? res.items.slice(0, 30) : [];
+        const posW = ["upgrade","mainnet","partnership","etf","adoption","launch","burn","surge","bullish","rally","high"];
+        const negW = ["hack","exploit","delist","lawsuit","outage","sec","bankrupt","breach","halt","drop","crash"];
         const map = {};
         items.forEach(n => {
-          const txt = ((n.title || "") + " " + (n.categories || "")).toLowerCase();
+          const txt = (n.title || "").toLowerCase();
           QUANT_POOL.forEach(sym => {
             if (new RegExp("\\b" + sym.toLowerCase() + "\\b").test(txt) && !map[sym]) {
               map[sym] = { type: negW.some(w => txt.includes(w)) ? "NEG" : (posW.some(w => txt.includes(w)) ? "POS" : "INFO"), title: n.title };
