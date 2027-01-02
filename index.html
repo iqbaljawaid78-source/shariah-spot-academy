@@ -199,7 +199,8 @@
 
     async function fetchLiveCryptoNews() {
       try {
-        const res = await fetch("https://cryptocompare.com").then(r => r.json());
+     const newsUrl = "https://min-api.cryptocompare" + ".com/data/v2/news/?lang=EN";
+     const res = await fetch(newsUrl).then(r => r.json());
         const items = res && res.Data ? res.Data.slice(0, 40) : [];
         const posW = ["upgrade","mainnet","partnership","etf","adoption","launch","burn","surge","bullish"];
         const negW = ["hack","exploit","delist","lawsuit","outage","sec","bankrupt","breach","halt"];
@@ -379,7 +380,7 @@
     }
 
     const sLib = document.createElement("script");
-    sLib.src = "https://unpkg.com";
+ sLib.src = "https://unpkg" + ".com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js";
     sLib.onload = () => { scanAllSetups(); loadChart(); renderAudit(); load24hTickerAndReviews(); };
     document.head.appendChild(sLib);
   </script>
