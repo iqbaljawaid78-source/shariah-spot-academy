@@ -244,21 +244,22 @@
       if (headroom >= 1.9) return { label: "1.5% Net", px: entry * 1.015 * fee };
       if (volX >= 1.35 && headroom >= 1.4) return { label: "1.0%+ Net", px: entry * 1.0125 * fee };
       if (headroom >= 1.1) return { label: "1.0% Net", px: entry * 1.010 * fee };
-      return { label: "0.5% Net", px: entry * 1.005 * fee };    async function fetchLiveCryptoNews() {
+      return { label: "0.5% Net", px: entry * 1.005 * fee };        async function fetchLiveCryptoNews() {
       try {
         const rss = "https://cointelegraph" + ".com/rss";
         const u = "https://api.rss2json" + ".com/v1/api.json?rss_url=" + encodeURIComponent(rss);
         const res = await fetch(u).then(r => r.json());
         const map = {};
-        (res.items || []).slice(0, 25).forEach(n => {
+        (res.items || []).slice(0, 20).forEach(n => {
           const t = (n.title || "").toLowerCase();
           QUANT_POOL.forEach(s => { if (new RegExp("\\b" + s.toLowerCase() + "\\b").test(t) && !map[s]) map[s] = { type: /hack|drop|crash|sec|lawsuit/.test(t) ? "RISK" : "CATALYST", title: n.title }; });
         });
         liveNewsMap = map;
       } catch (e) {}
     }
+
     async function scanAllSetups() {
-      document.getElementById("setups_grid").innerHTML = '<div style="color:var(--gold);">⚡ Scanning 125+ Spot Pairs &amp; News...</div>';
+      document.getElementById("setups_grid").innerHTML = '<div style="color:var(--gold);">⚡ Scanning Spot Pairs &amp; News...</div>';
       try {
         await fetchLiveCryptoNews();
         const bApi = "https://api.binance" + ".com/api/v3";
