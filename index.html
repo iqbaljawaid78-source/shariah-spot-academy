@@ -712,7 +712,31 @@
       if (availEl) availEl.textContent = state.wallet.toFixed(2) + " USDT";
       if (typeof renderAudit === "function") renderAudit();
     }
+    function addLot() {
+      const sym = document.getElementById("lot_sym").value.trim().toUpperCase(), qty = +document.getElementById("lot_qty").value || 0, px = +document.getElementById("lot_px").value || 0;
+      if (!sym || qty <= 0 || px <= 0) return;
+      state.lots = state.lots || []; state.lots.push({ sym, qty, px });
+      localStorage.setItem("acad_sim_state", JSON.stringify(state));
+      renderAudit();
+    }
 
+    function renderAudit() {
+      const balTxt = (typeof hideBal !== "undefined" && hideBal) ? "•••• USDT" : "$" + state.wallet.toFixed(2) + " USDT";
+      const holdList = Object.keys(state.holdings || {}).map(s => "<b>" + s + "</b>: " + (+state.holdings[s]).toFixed(4)).join(" · ") || "None";
+      const auditBox = document.getElementById("audit_box");
+      if (auditBox) {
+        auditBox.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">📊 Practice Wallet: ' + balTxt + '</h3><button class="btn" onclick="hideBal=!hideBal;renderAudit();">' + ((typeof hideBal !== "undefined" && hideBal) ? '👁️ Show Balances' : '🙈 Hide Balances') + '</button></div>' +
+          '<p style="color:var(--muted);font-size:0.86rem;">Open Holdings: ' + holdList + ' · Total Orders: ' + (state.orders || []).length + '</p>';
+      }
+      const lots = state.lots || [], grouped = {};
+      lots.forEach(l => { grouped[l.sym] = grouped[l.sym] || { q: 0, c: 0 }; grouped[l.sym].q += l.qty; grouped[l.sym].c += l.qty * l.px; });
+      const rows = Object.keys(grouped).map(s => { const avg = grouped[s].c / grouped[s].q, be = avg * 1.002; return '<div style="padding:6px 0;border-top:1px solid var(--line);font-size:0.85rem;"><b>' + s + '</b> · Qty: ' + grouped[s].q.toFixed(4) + ' · Weighted Avg: <b>$' + fmtPx(avg) + '</b> · Net Break-Even: <b style="color:var(--gold);">$' + fmtPx(be) + '</b></div>'; }).join("");
+      const multiBox = document.getElementById("multilot_box");
+      if (multiBox) {
+        multiBox.innerHTML = '<h3 style="margin:0 0 8px;color:var(--cyan);">🧮 Multi-Lot Average Buy & Break-Even Calculator</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><input id="lot_sym" class="btn" placeholder="Coin (e.g. SOL)" style="width:120px;" /><input id="lot_qty" type="number" step="any" class="btn" placeholder="Quantity" style="width:120px;" /><input id="lot_px" type="number" step="any" class="btn" placeholder="Buy Price ($)" style="width:130px;" /><button class="btn gold" onclick="addLot()">+ Add Lot</button><button class="btn" onclick="state.lots=[];localStorage.setItem(\'acad_sim_state\',JSON.stringify(state));renderAudit();">Clear</button></div>' + (rows || '<div style="color:var(--muted);font-size:0.84rem;">Add multiple buy entries of any coin to compute your exact Weighted Average & Fee-Adjusted Break-Even price.</div>');
+      }
+    }
     function renderModernPlans() {
       const pg = document.getElementById("plans_grid");
       if (!pg) return;
