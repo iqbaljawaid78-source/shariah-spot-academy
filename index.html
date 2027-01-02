@@ -779,6 +779,39 @@
       ).join("");
     }
     renderModernPlans();
+    function setCat(c, el) { catFilter = c; document.querySelectorAll("#cat_filters .pill").forEach(b => b.classList.remove("active")); if (el) el.classList.add("active"); renderSetups(); }
+    function setEx(e, el) { exFilter = e; document.querySelectorAll("#ex_filters .pill").forEach(b => b.classList.remove("active")); if (el) el.classList.add("active"); renderSetups(); }
+    function setSide(s) { side = s; document.getElementById("side_buy").className = s === "BUY" ? "btn gold" : "btn"; document.getElementById("side_sell").className = s === "SELL" ? "btn gold" : "btn"; }
+    function setOrdPct(p) { document.getElementById("ord_amt").value = Math.max(5, state.wallet * p).toFixed(2); }
+    function toggleCandleMode() { haMode = !haMode; document.getElementById("ha_btn").textContent = haMode ? "🕯️ Heikin Ashi" : "🕯️ Standard Candles"; loadChart(focusedSetup); }
+
+    function toHeikinAshi(bars) {
+      const out = [];
+      for (let i = 0; i < bars.length; i++) {
+        const b = bars[i], c = (b.open + b.high + b.low + b.close) / 4;
+        const o = i === 0 ? (b.open + b.close) / 2 : (out[i - 1].open + out[i - 1].close) / 2;
+        out.push({ time: b.time, open: o, high: Math.max(b.high, o, c), low: Math.min(b.low, o, c), close: c });
+      }
+      return out;
+    }
+
+    function calcEMA(arr, p) {
+      const k = 2 / (p + 1);
+      let e = arr[0];
+      return arr.map((v, i) => i === 0 ? v : (e = v * k + e * (1 - k)));
+    }
+
+    function calcRSI(closes, p = 14) {
+      let g = 0, l = 0;
+      for (let i = 1; i <= p; i++) { const d = closes[i] - closes[i - 1]; if (d >= 0) g += d; else l -= d; }
+      let ag = g / p, al = l / p;
+      for (let i = p + 1; i < closes.length; i++) {
+        const d = closes[i] - closes[i - 1];
+        ag = (ag * (p - 1) + (d > 0 ? d : 0)) / p;
+        al = (al * (p - 1) + (d < 0 ? -d : 0)) / p;
+      }
+      return al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+    }
     async function loadChart(preset = null) {
       if (!window.LightweightCharts) return;
       const sym = document.getElementById("sym_sel").value || "BTC", tf = document.getElementById("tf_sel").value || "1h";
