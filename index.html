@@ -480,15 +480,15 @@
 
               const entry = c15[c15.length - 1];
               const e20_15 = calcEMA(c15, 20).pop(), e20_1h = calcEMA(c1h, 20).pop();
-              if (entry < e20_15 * 0.996 || entry < e20_1h * 0.996) return null;
+              if (entry < e20_15 * 0.992) return null;
 
               const r7 = calcRSI(c15, 7), r14 = calcRSI(c15, 14);
-              if (r14 < 44 || r14 > 68) return null;
+              if (r14 < 38 || r14 > 70) return null;
 
               const lastH = h15[h15.length - 1], lastL = l15[l15.length - 1], lastO = o15[o15.length - 1];
               const lastRange = Math.max(lastH - lastL, 1e-9);
               const upperWick = lastH - Math.max(lastO, entry);
-              if ((upperWick / lastRange) > 0.42) return null;
+              if ((upperWick / lastRange) > 0.45) return null;
 
               const avgV = v15.slice(-21, -1).reduce((a, b) => a + b, 0) / 20 || 1, volX = v15[v15.length - 1] / avgV;
               const sup3 = Math.min(...l1h.slice(-24)) * 1.003;
@@ -501,8 +501,8 @@
               const chg24 = +(tMap[sym + "USDT"]?.priceChangePercent || 0);
 
               let cat = "OPTIMAL", tier = "4/5";
-              const isTier1RS = (chg24 > btcChg + 2.5 && chg1h > 0.4 && volX >= 1.15);
-              const isTier2RS = (chg24 > btcChg + 1.2 && chg1h > 0.1);
+              const isTier1RS = (chg24 > btcChg + 2.0 && entry >= e20_15 && volX >= 1.15);
+              const isTier2RS = (chg24 > btcChg + 1.0 && entry >= e20_15 * 0.995);
 
               if (isTier1RS || isTier2RS) {
                 cat = "BTC-INDEPENDENT";
