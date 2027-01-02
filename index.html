@@ -245,10 +245,11 @@
       if (volX >= 1.35 && headroom >= 1.4) return { label: "1.0%+ Net", px: entry * 1.0125 * fee };
       if (headroom >= 1.1) return { label: "1.0% Net", px: entry * 1.010 * fee };
       return { label: "0.5% Net", px: entry * 1.005 * fee };
-    }
-    async function fetchLiveCryptoNews() {
+    }    async function fetchLiveCryptoNews() {
       try {
-        const res = await fetch("https://rss2json.com").then(r => r.json());
+        const rss = "https://cointelegraph" + ".com/rss";
+        const u = "https://api.rss2json" + ".com/v1/api.json?rss_url=" + encodeURIComponent(rss);
+        const res = await fetch(u).then(r => r.json());
         const map = {};
         (res.items || []).slice(0, 25).forEach(n => {
           const t = (n.title || "").toLowerCase();
@@ -261,7 +262,8 @@
       document.getElementById("setups_grid").innerHTML = '<div style="color:var(--gold);">⚡ Scanning 125+ Spot Pairs &amp; News...</div>';
       try {
         await fetchLiveCryptoNews();
-        const tickers = await fetch("https://binance.com").then(r => r.json());
+        const bApi = "https://api.binance" + ".com/api/v3";
+        const tickers = await fetch(bApi + "/ticker/24hr").then(r => r.json());
         const tMap = {}; tickers.forEach(t => tMap[t.symbol] = t);
         const btc = tMap["BTCUSDT"] || { lastPrice: 0, priceChangePercent: 0 }; btcChg = +btc.priceChangePercent || 0;
         const bearish = btcChg < -0.35;
@@ -274,7 +276,7 @@
         for (let i = 0; i < cands.length; i += 6) {
           const batch = await Promise.all(cands.slice(i, i + 6).map(async (sym, j) => {
             try {
-              const r15 = await fetch("https://binance.com" + sym + "USDT&interval=15m&limit=30").then(r => r.json());
+              const r15 = await fetch(bApi + "/klines?symbol=" + sym + "USDT&interval=15m&limit=30").then(r => r.json());
               const h = r15.map(k => +k[2]), l = r15.map(k => +k[3]), c = r15.map(k => +k[4]), v = r15.map(k => +k[5]);
               const entry = c[c.length - 1], e20 = calcEMA(c, 20).pop(), r14 = calcRSI(c, 14);
               if (entry < e20 * 0.992 || r14 < 38 || r14 > 70) return null;
