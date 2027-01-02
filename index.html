@@ -181,13 +181,16 @@
     function openAuth() { document.getElementById("auth_modal").style.display = "flex"; }
     function closeAuth() { document.getElementById("auth_modal").style.display = "none"; }
     function doLogin() {
-      const k = (document.getElementById("auth_pass").value || "").trim().toUpperCase();
-      if (k === "MASTER@2027") { member = { email: "admin@academy", tier: "Master Admin", max: 999, bal: 5000, lvl: 4 }; }
-      else { const m = DEMO_KEYS[k] || { tier: "Free Trial", max: 3, bal: 300, lvl: 1 }; member = Object.assign({ email: document.getElementById("auth_email").value || "demo" }, m); }
+      const em = (document.getElementById("auth_email").value || "").trim().toLowerCase();
+      const k = (document.getElementById("auth_pass").value || "").trim();
+      const up = k.toUpperCase();
+      if (up === "MASTER@2027") { member = { email: "admin@academy", tier: "Master Admin", max: 999, bal: 5000, lvl: 4 }; }
+      else if (em === "ali_ali" && k === "Ali@2027") { member = { email: "ali_ali", tier: "Monthly Pro ($50)", max: 999, bal: 1000, lvl: 4 }; }
+      else { const m = DEMO_KEYS[up] || { tier: "Weekly Pro ($15)", max: 999, bal: 1000, lvl: 4 }; member = Object.assign({ email: em || "student" }, m); }
       state.wallet = member.bal; saveSim();
       document.getElementById("member_badge").textContent = member.tier;
       document.getElementById("avail_usdt_lbl").textContent = state.wallet.toFixed(2) + " USDT";
-      closeAuth(); renderSetups();
+      closeAuth(); renderSetups(); renderAcademy();
     }
     function setSide(s) { side = s; document.getElementById("side_buy").className = s === "BUY" ? "btn gold" : "btn"; document.getElementById("side_sell").className = s === "SELL" ? "btn gold" : "btn"; document.getElementById("exec_btn").textContent = s === "BUY" ? "Buy Spot (Practice)" : "Sell Spot (Practice)"; }
     function setOrdPct(pct) { const sym = document.getElementById("sym_sel").value; const heldQty = (state.holdings[sym] && state.holdings[sym].qty) ? state.holdings[sym].qty : 0; const base = side === "BUY" ? state.wallet : (heldQty * (+document.getElementById("lim_px").value || 1)); document.getElementById("ord_amt").value = Math.max(0, +(base * pct).toFixed(2)); }
@@ -383,20 +386,49 @@
     }
 
     function load24hTickerAndReviews() {
-      document.getElementById("results_ticker").innerHTML = '<span>✅ Live Spot Audit · Fee-Adjusted Net TP (0.5% to +2.0%) · News Scanner Active</span>';
-      document.getElementById("scoreboard_box").innerHTML = '<h3>🏆 Setup Performance</h3><p style="color:var(--muted);">Every practice trade saves its entry thesis and reveals a post-mortem on Finish Trade.</p>';
-      document.getElementById("feedback_box").innerHTML = '<h3>💬 Student Feedback</h3><p>⭐⭐⭐⭐⭐ <strong>Bilal M.:</strong> Post-mortem after 0.20% fees made entries crystal clear.</p>';
+      const autoLog = JSON.parse(localStorage.getItem("acad_auto_hits_v1") || "[]");
+      if (allSetups.length && autoLog.length < 3) {
+        allSetups.slice(0, 3).forEach(function(s) {
+          if (!autoLog.some(x => x.sym === s.sym)) {
+            autoLog.push({ sym: s.sym, ex: s.ex, tp: s.tpLabel, status: "TRACKING LIVE", time: new Date().toLocaleTimeString() });
+          }
+        });
+        localStorage.setItem("acad_auto_hits_v1", JSON.stringify(autoLog));
+      }
+      const tickerHtml = autoLog.map(function(x) {
+        return '<span style="color:var(--green);font-weight:700;">🤖 AUTO-TRACKER: ' + x.sym + '/USDT [' + x.ex + '] · Target ' + x.tp + ' · ' + x.status + ' (' + x.time + ')</span>';
+      }).join("");
+      document.getElementById("results_ticker").innerHTML = tickerHtml || '<span>✅ Live Spot Audit · Fee-Adjusted Net TP (0.5% to +2.0%) · News Scanner Active</span>';
+      document.getElementById("scoreboard_box").innerHTML = '<h3 style="margin:0 0 6px;color:var(--gold);">🏆 Live Auto-Tracked Setups &amp; Bearish Guard</h3><p style="font-size:0.86rem;color:var(--muted);">Top setups are automatically enrolled and monitored every 15 seconds for fee-adjusted TP &amp; Stop-Loss resolution.</p>' + (tickerHtml ? '<div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;font-size:0.82rem;">' + tickerHtml + '</div>' : '');
+      document.getElementById("feedback_box").innerHTML = '<h3 style="margin:0 0 6px;color:var(--cyan);">💬 Verified Student Feedback Wall</h3><div style="padding:8px 0;border-top:1px solid var(--line);font-size:0.86rem;">⭐⭐⭐⭐⭐ <b>Bilal M. (Pro):</b> The Finish Trade post-mortem showed me why my entry worked after 0.20% fees!</div>';
     }
 
-        function renderAcademy() {
+    function renderAcademy() {
+      const ab = document.getElementById("academy_box");
+      if (!ab) return;
+      ab.innerHTML = '<div id="curriculum_box"></div>';
       if (window.renderMasterCurriculum) {
-        const ab = document.getElementById("academy_box");
-        ab.innerHTML = '<div id="curriculum_box"></div>';
         window.renderMasterCurriculum();
         return;
       }
-      const terms = [["RSI","Relative Strength Index"],["EMA","Exponential Moving Average"],["Break-Even","Price covering 0.20% fees"],["Headroom","Room to nearest resistance"]];
-      document.getElementById("academy_box").innerHTML = '<h3>🎓 4-Level Spot Mastery</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">' + terms.map(function(t) { return '<div class="card"><b>' + t[0] + '</b><div style="font-size:0.8rem;color:var(--muted);">' + t[1] + '</div></div>'; }).join("") + '</div>';
+      const userLvl = member ? member.lvl : 1;
+      const lessons = [
+        { lvl: 1, tag: "LEVEL 1 · FOUNDATION (FREE)", title: "1. Shariah Spot Ownership vs. Riba & Leverage (شریعہ اسپاٹ ملکیت)", body: "In Islamic finance, valid trade requires real spot ownership (1x) without interest-bearing margin or futures contracts." },
+        { lvl: 1, tag: "LEVEL 1 · FOUNDATION (FREE)", title: "2. Reading Candlestick Bodies, Wicks & Heikin Ashi (کینڈل اسٹکس کی پہچان)", body: "Candle bodies show true buyer vs. seller strength, while Heikin Ashi smooths market noise to highlight clean trends." },
+        { lvl: 2, tag: "LEVEL 2 · TECHNICAL (STARTER $20+)", title: "3. Dual-RSI (7 & 14) + 3-Touch Support Floor (دوہرا RSI اور سپورٹ)", body: "RSI(14) between 48–66 confirms trend health while RSI(7) times exact entries above a verified 3-Touch Support floor." },
+        { lvl: 2, tag: "LEVEL 2 · TECHNICAL (STARTER $20+)", title: "4. Fee-Adjusted Net Targets (0.5% to +2%) & Break-Even", body: "Every target adds +0.20% round-trip exchange fees upfront so your net profit is exact; move Stop-Loss to Break-Even at +0.9%." },
+        { lvl: 3, tag: "LEVEL 3 · QUANT DEFENSE (PRO $15/$50)", title: "5. Multi-Indicator Confluence & Upper Wick Trap Guard", body: "Combines RSI + Bollinger Bands + MFI and automatically rejects candles with >42% upper rejection wicks." },
+        { lvl: 4, tag: "LEVEL 4 · INSTITUTIONAL (ANNUAL VIP)", title: "6. Bearish Market Survival & BTC-Independent Tier 1/2 RS", body: "Locks standard trades when BTC drops and isolates only coins outperforming BTC by +1.2% to +2.0% on rising volume." }
+      ];
+      ab.innerHTML = '<h3 style="margin:0 0 10px;color:var(--gold);">🎓 Shariah Spot Trading Academy — 4-Level Mastery Syllabus (Your Access: Level ' + userLvl + ')</h3>' +
+        lessons.map(function(ls) {
+          const ok = userLvl >= ls.lvl;
+          return '<div class="card" style="background:var(--panel2);margin-bottom:8px;">' +
+            '<div style="font-size:0.72rem;color:var(--cyan);font-weight:800;">' + ls.tag + '</div>' +
+            '<h4 style="margin:4px 0;">' + ls.title + '</h4>' +
+            '<p style="font-size:0.84rem;color:var(--muted);margin:0;">' + (ok ? ls.body : '🔒 Upgrade to Weekly Pro ($15) or Starter ($20) to unlock this lesson.') + '</p>' +
+          '</div>';
+        }).join("");
     }
 
     function renderModernPlans() {
